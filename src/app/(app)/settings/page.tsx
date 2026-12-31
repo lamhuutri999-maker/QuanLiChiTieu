@@ -8,7 +8,7 @@ import type { Category, Wallet, WalletType } from "@/lib/types";
 import { useFinance } from "@/lib/useFinance";
 import { monthKey, WALLET_TYPES } from "@/lib/utils";
 import {
-  CalendarClock, Download, FileSpreadsheet, FileText, HandCoins, Moon, PiggyBank, Plus,
+  CalendarClock, Download, FileSpreadsheet, FileText, HandCoins, Moon, PiggyBank, Pencil, Plus,
   Sun, Trash2, Upload, Wallet as WalletIcon, LogOut,
 } from "lucide-react";
 import Link from "next/link";
@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { CategoryForm as SharedCategoryForm } from "@/components/CategoryForm";
+import { CategoryForm as SharedCategoryForm, DeleteCategoryDialog } from "@/components/CategoryForm";
 
 export default function SettingsPage() {
   const { profile, wallets, categories, transactions, budgets, loading, refresh } = useFinance();
@@ -28,6 +28,9 @@ export default function SettingsPage() {
   const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien">("tim");
   const [walletSheet, setWalletSheet] = useState<Wallet | "new" | null>(null);
   const [catSheet, setCatSheet] = useState(false);
+  const [catTab, setCatTab] = useState<"expense" | "income">("expense");
+  const [catEdit, setCatEdit] = useState<Category | null>(null);
+  const [catDelete, setCatDelete] = useState<Category | null>(null);
   const [budgetSheet, setBudgetSheet] = useState(false);
   const [installEvt, setInstallEvt] = useState<{ prompt: () => void } | null>(null);
 
@@ -142,6 +145,7 @@ export default function SettingsPage() {
   }
 
   const customCats = categories.filter((c) => !c.is_system);
+  const tabCats = customCats.filter((c) => c.kind === catTab);
   const mk = monthKey();
 
   if (loading) return <div className="space-y-3"><Skeleton className="h-20 w-full" /><Skeleton className="h-40 w-full" /></div>;
@@ -284,13 +288,28 @@ export default function SettingsPage() {
             <Plus size={16} /> Thêm
           </button>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {customCats.map((c) => (
-            <span key={c.id} className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm">
-              <CategoryIcon name={c.icon} size={14} color={c.color} /> {c.name}
-            </span>
+        <div className="mb-2 flex gap-1.5">
+          {([["expense", "Khoản chi"], ["income", "Khoản thu"]] as const).map(([k, label]) => (
+            <button key={k} onClick={() => setCatTab(k)}
+              className={`tap rounded-full px-3 py-1.5 text-xs font-medium ${catTab === k ? "bg-accent-solid text-white" : "bg-border/50 text-muted"}`}>
+              {label}
+            </button>
           ))}
-          {customCats.length === 0 && <p className="text-sm text-muted">Chưa có — danh mục hệ thống luôn sẵn dùng.</p>}
+        </div>
+        <div className="space-y-1">
+          {tabCats.map((c) => (
+            <div key={c.id} className="flex items-center gap-2.5 rounded-xl px-2 py-2">
+              <CategoryIcon name={c.icon} size={16} color={c.color} />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
+              <button onClick={() => setCatEdit(c)} className="tap rounded-lg bg-border/50 p-1.5 text-muted hover:text-foreground" title="Sửa" aria-label={`Sửa ${c.name}`}>
+                <Pencil size={14} />
+              </button>
+              <button onClick={() => setCatDelete(c)} className="tap rounded-lg bg-red-500/10 p-1.5 text-red-500" title="Xóa" aria-label={`Xóa ${c.name}`}>
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+          {tabCats.length === 0 && <p className="px-2 py-3 text-sm text-muted">Chưa có danh mục {catTab === "expense" ? "chi" : "thu"} tự tạo.</p>}
         </div>
       </Card></div>
 
@@ -344,7 +363,23 @@ export default function SettingsPage() {
 
       {/* Sheets */}
       <WalletSheet open={!!walletSheet} wallet={walletSheet === "new" ? null : walletSheet} onClose={() => setWalletSheet(null)} onSaved={refresh} />
-      <CategorySheet open={catSheet} categories={categories} onClose={() => setCatSheet(false)} onSaved={refresh} />
+      <CategorySheet open={catSheet} categories={categories} defaultKind={catTab} onClose={() => setCatSheet(false)} onSaved={refresh} />
+      <Sheet open={!!catEdit} onClose={() => setCatEdit(null)} title="Sửa danh mục">
+        {catEdit && (
+          <SharedCategoryForm
+            key={catEdit.id}
+            categories={categories}
+            category={catEdit}
+            onSaved={() => { setCatEdit(null); refresh(); }}
+          />
+        )}
+      </Sheet>
+      <DeleteCategoryDialog
+        category={catDelete}
+        categories={categories}
+        onClose={() => setCatDelete(null)}
+        onDeleted={() => refresh()}
+      />
       <BudgetSheet open={budgetSheet} categories={categories} budgets={budgets} onClose={() => setBudgetSheet(false)} onSaved={refresh} />
       </div>
     </div>
@@ -448,10 +483,10 @@ function WalletForm({ wallet, onClose, onSaved }: { wallet: Wallet | null; onClo
   );
 }
 
-function CategorySheet({ open, categories, onClose, onSaved }: { open: boolean; categories: Category[]; onClose: () => void; onSaved: () => void }) {
+function CategorySheet({ open, categories, defaultKind, onClose, onSaved }: { open: boolean; categories: Category[]; defaultKind: "expense" | "income"; onClose: () => void; onSaved: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="Thêm danh mục">
-      <SharedCategoryForm categories={categories} onClose={onClose} onSaved={() => onSaved()} />
+      <SharedCategoryForm key={defaultKind} categories={categories} defaultKind={defaultKind} onClose={onClose} onSaved={() => onSaved()} />
     </Sheet>
   );
 }

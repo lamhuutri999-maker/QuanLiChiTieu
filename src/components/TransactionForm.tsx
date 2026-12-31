@@ -1,14 +1,14 @@
 "use client";
 
 import { Button, Input, MoneyInput, Select, Sheet } from "@/components/ui";
-import { CategoryForm } from "@/components/CategoryForm";
+import { CategoryForm, DeleteCategoryDialog } from "@/components/CategoryForm";
 import { parseVND } from "@/lib/money";
 import { enqueueTx, type QueuedTx } from "@/lib/offlineQueue";
 import { createClient } from "@/lib/supabase/client";
 import { suggestCategory } from "@/lib/suggest";
 import type { Category, Transaction, Wallet } from "@/lib/types";
 import { cn, todayVN, TX_KINDS } from "@/lib/utils";
-import { Plus, Sparkles, WifiOff } from "lucide-react";
+import { Pencil, Plus, Sparkles, Trash2, WifiOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -35,12 +35,20 @@ export function TransactionForm({
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [receipt, setReceipt] = useState<File | null>(null);
-  const [catSheet, setCatSheet] = useState(false);
-  const [localCats, setLocalCats] = useState<Category[]>([]);
+  const [catDialog, setCatDialog] = useState<null | "new" | { mode: "edit" | "delete"; cat: Category }>(null);
+  const [catManage, setCatManage] = useState(false);
+  const [catOverrides, setCatOverrides] = useState<Record<string, Category>>({});
+  const [catRemovedIds, setCatRemovedIds] = useState<ReadonlySet<string>>(new Set());
 
-  // Danh muc moi tao trong form duoc hien ngay (khong can reload trang)
-  const allCategories = [...categories, ...localCats.filter((c) => !categories.some((x) => x.id === c.id))];
-  const kindCats = allCategories.filter((c) => c.kind === (kind === "income" ? "income" : "expense"));
+  // Danh muc tao/sua/xoa trong form duoc cap nhat ngay (khong can reload trang)
+  const mergedCats = (() => {
+    const map = new Map<string, Category>();
+    for (const c of categories) map.set(c.id, catOverrides[c.id] ?? c);
+    for (const c of Object.values(catOverrides)) if (!map.has(c.id)) map.set(c.id, c);
+    return [...map.values()].filter((c) => !catRemovedIds.has(c.id));
+  })();
+  const kindCats = mergedCats.filter((c) => c.kind === (kind === "income" ? "income" : "expense"));
+  const catDlgObj = catDialog !== "new" ? catDialog : null;
   const activeWallets = wallets.filter((w) => !w.archived_at);
   const suggested =
     !isEdit && kind !== "transfer" && !categoryId && note.trim().length >= 2
@@ -179,30 +187,54 @@ export function TransactionForm({
       {/* Danh muc */}
       {kind !== "transfer" && (
         <div>
-          <label className="mb-1 block text-sm font-medium text-muted">Danh mục</label>
+          <div className="mb-1 flex items-center justify-between">
+            <label className="text-sm font-medium text-muted">Danh mục</label>
+            <button type="button" onClick={() => setCatManage((m) => !m)}
+              className={`tap flex items-center gap-1 text-xs font-semibold ${catManage ? "text-accent" : "text-muted"}`}>
+              <Pencil size={12} /> {catManage ? "Xong" : "Sửa danh mục"}
+            </button>
+          </div>
           <div className="flex flex-wrap gap-2">
             {kindCats.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCategoryId(c.id)}
-                className={cn(
-                  "tap rounded-full border px-3 py-1.5 text-sm font-medium",
-                  categoryId === c.id ? "border-transparent text-white" : "border-border bg-card text-muted"
+              <span key={c.id} className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setCategoryId(c.id)}
+                  className={cn(
+                    "tap rounded-full border px-3 py-1.5 text-sm font-medium",
+                    categoryId === c.id ? "border-transparent text-white" : "border-border bg-card text-muted"
+                  )}
+                  style={categoryId === c.id ? { background: c.color } : undefined}
+                >
+                  {c.name}
+                </button>
+                {catManage && !c.is_system && (
+                  <>
+                    <button type="button" title="Sửa danh mục" aria-label={`Sửa ${c.name}`}
+                      onClick={() => setCatDialog({ mode: "edit", cat: c })}
+                      className="tap rounded-full bg-border/60 p-1 text-muted hover:text-foreground">
+                      <Pencil size={11} />
+                    </button>
+                    <button type="button" title="Xóa danh mục" aria-label={`Xóa ${c.name}`}
+                      onClick={() => setCatDialog({ mode: "delete", cat: c })}
+                      className="tap rounded-full bg-red-500/10 p-1 text-red-500">
+                      <Trash2 size={11} />
+                    </button>
+                  </>
                 )}
-                style={categoryId === c.id ? { background: c.color } : undefined}
-              >
-                {c.name}
-              </button>
+              </span>
             ))}
             <button
               type="button"
-              onClick={() => setCatSheet(true)}
+              onClick={() => setCatDialog("new")}
               className="tap flex items-center gap-1 rounded-full border border-dashed border-accent/60 px-3 py-1.5 text-sm font-semibold text-accent"
             >
               <Plus size={15} /> Thêm
             </button>
           </div>
+          {catManage && (
+            <p className="mt-1.5 text-xs text-muted">Chỉ danh mục tự tạo mới sửa/xóa được. Xóa sẽ chuyển giao dịch sang danh mục khác.</p>
+          )}
         </div>
       )}
 
@@ -266,19 +298,46 @@ export function TransactionForm({
         {saving ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu giao dịch"}
       </Button>
 
-      {/* Hop thoai them danh muc — loai theo tab Chi/Thu dang chon */}
-      <Sheet open={catSheet} onClose={() => setCatSheet(false)} title="Thêm danh mục">
-        <CategoryForm
-          key={`${kind}-${String(catSheet)}`}
-          categories={allCategories}
-          defaultKind={kind === "income" ? "income" : "expense"}
-          lockKind
-          onSaved={(cat) => {
-            setLocalCats((cs) => [...cs, cat]);
-            setCategoryId(cat.id);
-          }}
-        />
+      {/* Hop thoai danh muc: them / sua / xoa — loai theo tab Chi/Thu dang chon */}
+      <Sheet
+        open={catDialog !== null}
+        onClose={() => setCatDialog(null)}
+        title={catDialog === "new" ? "Thêm danh mục" : catDlgObj?.mode === "edit" ? "Sửa danh mục" : catDlgObj?.mode === "delete" ? "Xóa danh mục" : ""}
+      >
+        {catDialog === "new" && (
+          <CategoryForm
+            key={`new-${kind}`}
+            categories={mergedCats}
+            defaultKind={kind === "income" ? "income" : "expense"}
+            onSaved={(cat) => {
+              setCatOverrides((o) => ({ ...o, [cat.id]: cat }));
+              setCategoryId(cat.id);
+            }}
+          />
+        )}
+        {catDlgObj?.mode === "edit" && (
+          <CategoryForm
+            key={`edit-${catDlgObj.cat.id}`}
+            categories={mergedCats}
+            category={catDlgObj.cat}
+            onSaved={(cat) => setCatOverrides((o) => ({ ...o, [cat.id]: cat }))}
+          />
+        )}
       </Sheet>
+      <DeleteCategoryDialog
+        category={catDlgObj?.mode === "delete" ? catDlgObj.cat : null}
+        categories={mergedCats}
+        onClose={() => setCatDialog(null)}
+        onDeleted={(cat, movedToId) => {
+          setCatRemovedIds((s) => new Set(s).add(cat.id));
+          setCatOverrides((o) => {
+            const n = { ...o };
+            delete n[cat.id];
+            return n;
+          });
+          setCategoryId((cur) => (cur === cat.id ? movedToId : cur));
+        }}
+      />
     </form>
   );
 }
