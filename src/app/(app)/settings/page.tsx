@@ -37,6 +37,7 @@ export default function SettingsPage() {
   const [name, setName] = useState(profile?.display_name ?? "");
   const [saved, setSaved] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien">("tim");
   const [walletSheet, setWalletSheet] = useState<Wallet | "new" | null>(null);
   const [catSheet, setCatSheet] = useState(false);
   const [budgetSheet, setBudgetSheet] = useState(false);
@@ -45,6 +46,8 @@ export default function SettingsPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- dong bo theme tu DOM sau hydration
     setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+    const tc = document.documentElement.dataset.themeColor;
+    if (tc === "la" || tc === "bien" || tc === "tim") setThemeColor(tc);
     const onBip = (e: Event) => {
       e.preventDefault();
       setInstallEvt(e as unknown as { prompt: () => void });
@@ -60,6 +63,12 @@ export default function SettingsPage() {
     setTheme(next);
     document.documentElement.classList.toggle("dark", next === "dark");
     localStorage.setItem("theme", next);
+  }
+
+  function pickThemeColor(c: "tim" | "la" | "bien") {
+    setThemeColor(c);
+    document.documentElement.setAttribute("data-theme-color", c);
+    localStorage.setItem("theme-color", c);
   }
 
   async function saveName() {
@@ -197,6 +206,34 @@ export default function SettingsPage() {
           <button onClick={toggleTheme} className="tap relative h-7 w-12 rounded-full bg-border" aria-label="Đổi giao diện">
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${theme === "dark" ? "left-[22px]" : "left-0.5"}`} />
           </button>
+        </div>
+
+        {/* Chon mau chu dao */}
+        <div className="mt-4">
+          <p className="mb-2 text-sm font-medium text-muted">Màu chủ đạo</p>
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              { value: "tim", label: "Tím", sw: "swatch-tim" },
+              { value: "la", label: "Lá", sw: "swatch-la" },
+              { value: "bien", label: "Biển", sw: "swatch-bien" },
+            ] as const).map((t) => (
+              <button key={t.value} type="button" onClick={() => pickThemeColor(t.value)}
+                className={`tap swatch ${t.sw} rounded-xl p-1.5 text-left transition-all ${themeColor === t.value ? "ring-2 ring-accent ring-offset-2 ring-offset-card" : "opacity-80 hover:opacity-100"}`}
+                aria-pressed={themeColor === t.value}>
+                <span className="sw-page block rounded-lg p-1.5">
+                  <span className="sw-card-box mb-1 flex items-center gap-1 rounded-md px-1.5 py-1">
+                    <span className="sw-dot-a h-2 w-2 rounded-full" />
+                    <span className="sw-bar h-1.5 flex-1 rounded-full" />
+                  </span>
+                  <span className="sw-card-box flex items-center gap-1 rounded-md px-1.5 py-1">
+                    <span className="sw-dot-a2 h-2 w-2 rounded-full" />
+                    <span className="sw-dot-a h-1.5 w-4 rounded-full" />
+                  </span>
+                </span>
+                <span className={`mt-1 block text-center text-xs font-semibold ${themeColor === t.value ? "text-accent" : "text-muted"}`}>{t.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </Card></div>
 
@@ -457,7 +494,7 @@ function CategoryForm({ onClose, onSaved }: { onClose: () => void; onSaved: () =
         <div className="grid grid-cols-2 gap-2">
           {(["expense", "income"] as const).map((k) => (
             <button key={k} type="button" onClick={() => setKind(k)}
-              className={`tap rounded-xl border py-2.5 text-sm font-semibold ${kind === k ? "border-transparent bg-accent text-white" : "border-border text-muted"}`}>
+              className={`tap rounded-xl border py-2.5 text-sm font-semibold ${kind === k ? "border-transparent bg-accent-solid text-white" : "border-border text-muted"}`}>
               {k === "expense" ? "Khoản chi" : "Khoản thu"}
             </button>
           ))}

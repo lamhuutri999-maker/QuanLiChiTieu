@@ -183,7 +183,7 @@ export function GroupExpenseForm({
             return (
               <button key={m.id} type="button" onClick={() => toggleParticipant(m.id)}
                 className={cn("tap flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium",
-                  on ? "border-transparent bg-accent text-white" : "border-border bg-card text-muted")}>
+                  on ? "border-transparent bg-accent-solid text-white" : "border-border bg-card text-muted")}>
                 {on && <Check size={14} />} {m.display_name}
               </button>
             );

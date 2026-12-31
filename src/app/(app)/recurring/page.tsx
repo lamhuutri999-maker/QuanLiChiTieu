@@ -199,7 +199,7 @@ function RecurringForm({ wallets, categories, onSaved }: {
       <div className="grid grid-cols-2 gap-2">
         {(["expense", "income"] as const).map((k) => (
           <button key={k} type="button" onClick={() => { setKind(k); setCategoryId(""); }}
-            className={`tap rounded-xl border py-2.5 text-sm font-semibold ${kind === k ? "border-transparent bg-accent text-white" : "border-border text-muted"}`}>
+            className={`tap rounded-xl border py-2.5 text-sm font-semibold ${kind === k ? "border-transparent bg-accent-solid text-white" : "border-border text-muted"}`}>
             {k === "expense" ? "Khoản chi" : "Khoản thu"}
           </button>
         ))}

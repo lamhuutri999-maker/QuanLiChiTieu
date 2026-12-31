@@ -41,7 +41,7 @@ function AuditList({ data: d }: { data: ReturnType<typeof import("@/lib/useGroup
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               {["all", "expense", "member", "invite"].map((f) => (
                 <button key={f} onClick={() => setFilter(f)}
-                  className={`tap shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${filter === f ? "bg-accent text-white" : "bg-card border border-border text-muted"}`}>
+                  className={`tap shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${filter === f ? "bg-accent-solid text-white" : "bg-card border border-border text-muted"}`}>
                   {f === "all" ? "Tất cả" : f === "expense" ? "Chi tiêu" : f === "member" ? "Thành viên" : "Mời"}
                 </button>
               ))}

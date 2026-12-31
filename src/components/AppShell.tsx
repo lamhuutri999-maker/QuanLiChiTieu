@@ -56,7 +56,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
 
         <Link
           href="/transactions/new"
-          className="tap mx-3 mb-4 flex items-center justify-center gap-2 rounded-xl bg-gradient-accent px-4 py-3 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
+          className="tap mx-3 mb-4 flex items-center justify-center gap-2 rounded-xl bg-fab px-4 py-3 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
         >
           <Plus size={18} strokeWidth={2.5} />
           <span className="hidden lg:inline">Thêm giao dịch</span>
@@ -129,7 +129,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
             <Link
               href="/transactions/new"
               aria-label="Thêm giao dịch"
-              className="tap absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-gradient-accent text-white shadow-lg"
+              className="tap absolute -top-7 left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-fab text-white shadow-lg"
             >
               <Plus size={26} strokeWidth={2.5} />
             </Link>

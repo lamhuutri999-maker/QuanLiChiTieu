@@ -57,7 +57,7 @@ export default function LedgerPage() {
       <div className="flex gap-1.5">
         {(["all", "lend", "borrow"] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)}
-            className={`tap rounded-full px-3 py-1.5 text-xs font-medium ${filter === f ? "bg-accent text-white" : "bg-card border border-border text-muted"}`}>
+            className={`tap rounded-full px-3 py-1.5 text-xs font-medium ${filter === f ? "bg-accent-solid text-white" : "bg-card border border-border text-muted"}`}>
             {f === "all" ? "Tất cả" : f === "lend" ? "Cho vay" : "Đi vay"}
           </button>
         ))}
@@ -160,7 +160,7 @@ function LedgerForm({ onSaved }: { onSaved: () => void }) {
       <div className="grid grid-cols-2 gap-2">
         {([["lend", "Tôi cho vay"], ["borrow", "Tôi đi vay"]] as const).map(([v, l]) => (
           <button key={v} type="button" onClick={() => setDirection(v)}
-            className={`tap rounded-xl border py-2.5 text-sm font-semibold ${direction === v ? "border-transparent bg-accent text-white" : "border-border text-muted"}`}>
+            className={`tap rounded-xl border py-2.5 text-sm font-semibold ${direction === v ? "border-transparent bg-accent-solid text-white" : "border-border text-muted"}`}>
             {l}
           </button>
         ))}

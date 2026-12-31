@@ -38,7 +38,7 @@ function ExpensesList({ data: d, groupId }: { data: ReturnType<typeof import("@/
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted">Tổng chi nhóm tháng này: <b className="text-foreground">{formatVND(monthTotal)}</b></p>
-        <Link href={`/groups/${groupId}/expenses/new`} className="tap flex items-center gap-1 rounded-xl bg-gradient-accent px-3 py-2 text-sm font-semibold text-white">
+        <Link href={`/groups/${groupId}/expenses/new`} className="tap flex items-center gap-1 rounded-xl bg-fab px-3 py-2 text-sm font-semibold text-white">
           <Plus size={16} /> Thêm
         </Link>
       </div>
