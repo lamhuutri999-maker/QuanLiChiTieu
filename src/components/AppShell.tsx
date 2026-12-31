@@ -44,7 +44,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
 
       {/* ===== Sidebar: may tinh & tablet (>=768px) ===== */}
       {/* 768-1023: chi icon (w-18) | >=1024: day du (w-64) */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col border-r border-border bg-card/95 backdrop-blur md:flex lg:w-64">
+      <aside className="glass fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col border-r border-border bg-card/95 backdrop-blur md:flex lg:w-64">
         <Link href="/overview" className="flex items-center gap-3 px-4 pb-4 pt-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-accent text-white shadow-md">
             <Receipt size={20} />
@@ -100,7 +100,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
       </aside>
 
       {/* ===== Header + bottom nav: chi dien thoai (<768px) ===== */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/80 px-5 py-3 backdrop-blur pt-safe md:hidden">
+      <header className="glass sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/80 px-5 py-3 backdrop-blur pt-safe md:hidden">
         <div>
           <p className="text-xs text-muted">Xin chào,</p>
           <h1 className="text-base font-bold leading-tight">{userName}</h1>
@@ -117,7 +117,7 @@ export function AppShell({ userName, children }: { userName: string; children: R
       </main>
 
       {!hideNav && (
-        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t border-border bg-card/90 pb-safe backdrop-blur md:hidden">
+        <nav className="glass fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t border-border bg-card/90 pb-safe backdrop-blur md:hidden">
           <div className="relative flex items-end justify-around px-2 pt-2">
             {NAV.slice(0, 2).map((item) => (
               <NavItem key={item.href} {...item} active={pathname.startsWith(item.href)} />

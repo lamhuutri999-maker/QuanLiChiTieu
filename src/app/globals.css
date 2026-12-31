@@ -193,3 +193,111 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 input[type="number"] { -moz-appearance: textfield; }
+
+/* ============================================================
+   Liquid Glass — data-glass="on" tren <html>, doc lap voi
+   theme mau (tim/la/bien) va che do sang/toi. Mac dinh TAT.
+   ============================================================ */
+
+/* Mang mau trang tri lay tu gradient cua theme hien tai — chi hien khi glass bat */
+.glass-orbs {
+  display: none;
+}
+html[data-glass="on"] .glass-orbs {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 30rem at 10% -6%, color-mix(in srgb, var(--grad-1) 40%, transparent), transparent 70%),
+    radial-gradient(36rem 28rem at 98% 18%, color-mix(in srgb, var(--grad-3) 36%, transparent), transparent 70%),
+    radial-gradient(34rem 30rem at 55% 112%, color-mix(in srgb, var(--grad-2) 32%, transparent), transparent 70%);
+  animation: glass-orb-drift 26s ease-in-out infinite alternate;
+}
+@keyframes glass-orb-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(2.5%, -2%, 0) scale(1.05); }
+}
+
+/* Be mat kinh: the, sidebar, nav, hop thoai — nen trong suot + blur + saturate,
+   vien sang manh, anh phan chieu mep tren, bo goc lon */
+html[data-glass="on"] .glass {
+  background-color: color-mix(in srgb, var(--card) 58%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 32%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 10px 30px rgb(0 0 0 / 0.14);
+}
+
+/* Be mat kinh nhe cho nut/muc chon: giu nguyen mau nen san co (vd accent/10),
+   chi them blur + vien phan chieu */
+html[data-glass="on"] .glass-soft {
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent);
+}
+
+/* O nhap lieu: nen dac hon de chu ro rang (tuong phan >= 4.5:1) */
+html[data-glass="on"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-glass="on"] select,
+html[data-glass="on"] textarea {
+  background-color: color-mix(in srgb, var(--card) 86%, transparent);
+}
+
+/* Mobile: giam blur de muot hon (han che lop blur chong nhau) */
+@media (max-width: 767px) {
+  html[data-glass="on"] .glass {
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+  }
+  html[data-glass="on"] .glass-soft {
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+}
+
+/* Khong ho tro color-mix -> nen dac (tranh nen trong suot vo hinh) */
+@supports not (background-color: color-mix(in srgb, red 50%, blue)) {
+  html[data-glass="on"] .glass-orbs { display: none; }
+  html[data-glass="on"] .glass { background-color: var(--card); }
+  html[data-glass="on"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html[data-glass="on"] select,
+  html[data-glass="on"] textarea { background-color: var(--card); }
+}
+
+/* Khong ho tro backdrop-filter -> nen dac */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-glass="on"] .glass { background-color: var(--card); }
+  html[data-glass="on"] .glass-soft,
+  html[data-glass="on"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html[data-glass="on"] select,
+  html[data-glass="on"] textarea { background-color: var(--card); }
+}
+
+/* Nguoi dung bat giam trong suot -> nen dac, khong blur */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass="on"] .glass {
+    background-color: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  html[data-glass="on"] .glass-soft {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html[data-glass="on"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html[data-glass="on"] select,
+  html[data-glass="on"] textarea { background-color: var(--card); }
+}
+
+/* Giam chuyen dong -> orb dung yen */
+@media (prefers-reduced-motion: reduce) {
+  html[data-glass="on"] .glass-orbs { animation: none; }
+}

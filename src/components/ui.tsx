@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, type ChangeEvent, type ReactNode, t
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-2xl bg-card border border-border shadow-sm", className)}>
+    <div className={cn("glass rounded-2xl bg-card border border-border shadow-sm", className)}>
       {children}
     </div>
   );
@@ -23,9 +23,9 @@ export function Button({
       className={cn(
         "tap inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold min-h-[44px] disabled:opacity-50",
         variant === "primary" && "bg-gradient-accent text-white shadow-md",
-        variant === "secondary" && "bg-accent/10 text-accent",
-        variant === "ghost" && "text-foreground",
-        variant === "danger" && "bg-red-500/10 text-red-500",
+        variant === "secondary" && "glass-soft bg-accent/10 text-accent",
+        variant === "ghost" && "glass-soft text-foreground",
+        variant === "danger" && "glass-soft bg-red-500/10 text-red-500",
         className
       )}
       {...props}
@@ -169,7 +169,7 @@ export function Sheet({
             <motion.div
               role="dialog"
               aria-modal="true"
-              className="pointer-events-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border-t border-border bg-card pb-safe shadow-2xl md:mx-4 md:rounded-3xl md:border"
+              className="glass pointer-events-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border-t border-border bg-card pb-safe shadow-2xl md:mx-4 md:rounded-3xl md:border"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}

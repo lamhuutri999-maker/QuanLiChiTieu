@@ -75,7 +75,7 @@ export function GroupShell({
       </Card>
 
       {/* Sub nav: tab ngang — mobile cuon, desktop wrap + sticky */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 md:sticky md:top-2 md:z-20 md:flex-wrap md:overflow-visible md:rounded-2xl md:border md:border-border md:bg-background/85 md:p-1.5 md:backdrop-blur">
+      <div className="glass flex gap-1.5 overflow-x-auto pb-1 md:sticky md:top-2 md:z-20 md:flex-wrap md:overflow-visible md:rounded-2xl md:border md:border-border md:bg-background/85 md:p-1.5 md:backdrop-blur">
         {SUBNAV.map((item) => {
           const href = item.suffix === "" ? base : `${base}${item.suffix}`;
           const active = item.suffix === ""

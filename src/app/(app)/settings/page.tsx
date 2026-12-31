@@ -9,7 +9,7 @@ import { useFinance } from "@/lib/useFinance";
 import { monthKey, WALLET_TYPES } from "@/lib/utils";
 import {
   CalendarClock, Download, FileSpreadsheet, FileText, HandCoins, Moon, PiggyBank, Pencil, Plus,
-  Sun, Trash2, Upload, Wallet as WalletIcon, LogOut,
+  Sparkles, Sun, Trash2, Upload, Wallet as WalletIcon, LogOut,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,6 +26,7 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien">("tim");
+  const [glass, setGlass] = useState(false);
   const [walletSheet, setWalletSheet] = useState<Wallet | "new" | null>(null);
   const [catSheet, setCatSheet] = useState(false);
   const [catTab, setCatTab] = useState<"expense" | "income">("expense");
@@ -39,6 +40,7 @@ export default function SettingsPage() {
     setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
     const tc = document.documentElement.dataset.themeColor;
     if (tc === "la" || tc === "bien" || tc === "tim") setThemeColor(tc);
+    setGlass(document.documentElement.hasAttribute("data-glass"));
     const onBip = (e: Event) => {
       e.preventDefault();
       setInstallEvt(e as unknown as { prompt: () => void });
@@ -60,6 +62,18 @@ export default function SettingsPage() {
     setThemeColor(c);
     document.documentElement.setAttribute("data-theme-color", c);
     localStorage.setItem("theme-color", c);
+  }
+
+  function toggleGlass() {
+    const next = !glass;
+    setGlass(next);
+    if (next) {
+      document.documentElement.setAttribute("data-glass", "on");
+      localStorage.setItem("glass", "on");
+    } else {
+      document.documentElement.removeAttribute("data-glass");
+      localStorage.removeItem("glass");
+    }
   }
 
   async function saveName() {
@@ -226,6 +240,20 @@ export default function SettingsPage() {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Cong tac Liquid Glass — doc lap voi theme mau va sang/toi */}
+        <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-4">
+          <div className="flex items-center gap-2">
+            <Sparkles size={18} className="text-accent" />
+            <div>
+              <p className="text-sm font-bold">Liquid Glass</p>
+              <p className="text-xs text-muted">Kính mờ kiểu iPhone — không đổi theme màu hay sáng/tối</p>
+            </div>
+          </div>
+          <button onClick={toggleGlass} className="tap relative h-7 w-12 rounded-full bg-border" aria-label="Bật/tắt Liquid Glass" aria-pressed={glass}>
+            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${glass ? "left-[22px]" : "left-0.5"}`} />
+          </button>
         </div>
       </Card></div>
 
