@@ -11,7 +11,11 @@ function LoginForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => {
+    // Loi tu OAuth/callback quay ve (?error=...)
+    const e = params.get("error_description") ?? params.get("error");
+    return e ? decodeURIComponent(e) : "";
+  });
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
@@ -31,9 +35,12 @@ function LoginForm() {
 
   async function google() {
     const supabase = createClient();
+    const next = params.get("next") || "/overview";
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${location.origin}/overview` },
+      options: {
+        redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
     });
   }
 
