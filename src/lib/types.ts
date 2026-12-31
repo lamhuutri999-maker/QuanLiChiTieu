@@ -5,7 +5,10 @@ export type BudgetLevel = "none" | "ok" | "warn80" | "full100" | "over";
 export interface Profile {
   id: string;
   display_name: string;
-  avatar_url: string | null;
+  avatar_url: string | null; // path trong bucket 'avatars'
+  cover_url: string | null;
+  quote: string;
+  about: string;
   created_at: string;
 }
 

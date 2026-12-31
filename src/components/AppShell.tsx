@@ -1,12 +1,15 @@
 "use client";
 
 import { BackgroundTasks } from "@/components/BackgroundTasks";
+import { ProfileView } from "@/components/ProfileView";
+import { UserAvatar } from "@/components/UserAvatar";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { BarChart3, LayoutDashboard, Plus, Receipt, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 const NAV = [
   { href: "/overview", label: "Tổng quan", icon: LayoutDashboard },
@@ -24,7 +27,19 @@ function isTypingTarget(t: EventTarget | null): boolean {
 export function AppShell({ userName, children }: { userName: string; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [meId, setMeId] = useState<string | null>(null);
+  const [viewProfile, setViewProfile] = useState(false);
   const hideNav = pathname.startsWith("/transactions/new") || /^\/transactions\/[^/]+$/.test(pathname) || pathname === "/onboarding";
+
+  useEffect(() => {
+    let live = true;
+    createClient().auth.getUser().then(({ data }) => {
+      if (live) setMeId(data.user?.id ?? null);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Phim "N" mo form them giao dich (khong kich hoat khi dang go trong o nhap)
   useEffect(() => {
@@ -87,15 +102,17 @@ export function AppShell({ userName, children }: { userName: string; children: R
         </nav>
 
         <div className="border-t border-border p-3">
-          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-accent text-sm font-bold text-white">
-              {userName.slice(0, 1).toUpperCase()}
+          <button
+            type="button"
+            onClick={() => meId && setViewProfile(true)}
+            className="tap flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-border/50"
+          >
+            <UserAvatar name={userName} size={36} />
+            <span className="hidden min-w-0 lg:block">
+              <span className="block truncate text-sm font-semibold">{userName}</span>
+              <span className="block text-xs text-muted">Xem hồ sơ</span>
             </span>
-            <div className="hidden min-w-0 lg:block">
-              <p className="truncate text-sm font-semibold">{userName}</p>
-              <p className="text-xs text-muted">Thành viên</p>
-            </div>
-          </div>
+          </button>
         </div>
       </aside>
 
@@ -105,9 +122,9 @@ export function AppShell({ userName, children }: { userName: string; children: R
           <p className="text-xs text-muted">Xin chào,</p>
           <h1 className="text-base font-bold leading-tight">{userName}</h1>
         </div>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-accent text-sm font-bold text-white">
-          {userName.slice(0, 1).toUpperCase()}
-        </div>
+        <button type="button" onClick={() => meId && setViewProfile(true)} aria-label="Xem hồ sơ của tôi" className="tap">
+          <UserAvatar name={userName} size={36} />
+        </button>
       </header>
 
       <main className="md:pl-[4.5rem] lg:pl-64">
@@ -136,6 +153,8 @@ export function AppShell({ userName, children }: { userName: string; children: R
           </div>
         </nav>
       )}
+
+      <ProfileView userId={viewProfile ? meId : null} fallbackName={userName} onClose={() => setViewProfile(false)} />
     </div>
   );
 }

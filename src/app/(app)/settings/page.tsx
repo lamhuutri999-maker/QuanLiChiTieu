@@ -17,13 +17,13 @@ import { useEffect, useState } from "react";
 
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { CategoryForm as SharedCategoryForm, DeleteCategoryDialog } from "@/components/CategoryForm";
+import { ProfileEditor } from "@/components/ProfileEditor";
+import { removeAllProfileImages } from "@/lib/profile";
 
 export default function SettingsPage() {
   const { profile, wallets, categories, transactions, budgets, loading, refresh } = useFinance();
   const router = useRouter();
 
-  const [name, setName] = useState(profile?.display_name ?? "");
-  const [saved, setSaved] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien">("tim");
   const [glass, setGlass] = useState(false);
@@ -48,8 +48,6 @@ export default function SettingsPage() {
     window.addEventListener("beforeinstallprompt", onBip);
     return () => window.removeEventListener("beforeinstallprompt", onBip);
   }, []);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- dong bo ten khi profile load xong
-  useEffect(() => setName(profile?.display_name ?? ""), [profile]);
 
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
@@ -74,16 +72,6 @@ export default function SettingsPage() {
       document.documentElement.removeAttribute("data-glass");
       localStorage.removeItem("glass");
     }
-  }
-
-  async function saveName() {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    await supabase.from("profiles").update({ display_name: name.trim() }).eq("id", user.id);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1500);
-    refresh();
   }
 
   function txRows(): string[][] {
@@ -149,6 +137,11 @@ export default function SettingsPage() {
     await supabase.from("recurring_rules").delete().eq("user_id", user.id);
     await supabase.from("savings_goals").delete().eq("user_id", user.id);
     await supabase.from("debt_ledger").delete().eq("user_id", user.id);
+    // Xoa ca anh ho so trong bucket avatars + reset truong ho so
+    await removeAllProfileImages(user.id);
+    await supabase.from("profiles").update({
+      display_name: "", avatar_url: null, cover_url: null, quote: "", about: "",
+    }).eq("id", user.id);
     refresh();
   }
 
@@ -196,11 +189,7 @@ export default function SettingsPage() {
       {/* Ho so */}
       <div id="profile" className="scroll-mt-20"><Card className="p-4">
         <h3 className="mb-3 font-bold">Hồ sơ</h3>
-        <div className="flex gap-2">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên hiển thị" />
-          <Button onClick={saveName} variant="secondary" className="shrink-0 px-4">{saved ? "Đã lưu" : "Lưu"}</Button>
-        </div>
-        <p className="mt-2 text-xs text-muted">{profile?.id}</p>
+        <ProfileEditor profile={profile} onSaved={refresh} />
       </Card></div>
 
       {/* Giao dien */}

@@ -1,8 +1,10 @@
 "use client";
 
 import { Card, Skeleton } from "@/components/ui";
+import { ProfileView } from "@/components/ProfileView";
+import { UserAvatar } from "@/components/UserAvatar";
 import { useGroupData } from "@/lib/useGroupData";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,7 @@ export function GroupShell({
 }) {
   const data = useGroupData(groupId);
   const pathname = usePathname();
+  const [viewUser, setViewUser] = useState<{ id: string; name: string } | null>(null);
   const base = `/groups/${groupId}`;
 
   if (data.loading) {
@@ -60,15 +63,15 @@ export function GroupShell({
           </div>
           <div className="flex -space-x-2">
             {data.members.slice(0, 5).map((m) => (
-              <span key={m.id} title={m.display_name}
-                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white/40 bg-white/25 text-xs font-bold">
-                {m.display_name.slice(0, 1).toUpperCase()}
-              </span>
+              <UserAvatar key={m.id} name={m.display_name} size={32}
+                className="ring-2 ring-card"
+                onClick={() => setViewUser({ id: m.user_id, name: m.display_name })} />
             ))}
             {data.members.length > 5 && (
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white/40 bg-white/25 text-xs font-bold">
+              <button type="button" onClick={() => setViewUser({ id: data.members[5].user_id, name: data.members[5].display_name })}
+                className="tap flex h-8 w-8 items-center justify-center rounded-full border-2 border-white/40 bg-white/25 text-xs font-bold text-white" title="Xem thêm thành viên">
                 +{data.members.length - 5}
-              </span>
+              </button>
             )}
           </div>
         </div>
@@ -98,6 +101,12 @@ export function GroupShell({
       </div>
 
       {children(data)}
+
+      <ProfileView
+        userId={viewUser?.id ?? null}
+        fallbackName={viewUser?.name}
+        onClose={() => setViewUser(null)}
+      />
     </div>
   );
 }

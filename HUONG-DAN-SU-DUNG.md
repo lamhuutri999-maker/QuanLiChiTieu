@@ -24,8 +24,10 @@ npm install
 #    - Vào Supabase Dashboard -> SQL Editor
 #    - Chạy lần lượt: supabase/migrations/0001_init.sql,
 #      supabase/migrations/0002_groups.sql,
-#      supabase/migrations/0003_phase3.sql, rồi supabase/seed.sql
-#    (seed.sql tạo sẵn danh mục; 0002 = schema nhóm GĐ2; 0003 = GĐ3)
+#      supabase/migrations/0003_phase3.sql,
+#      supabase/migrations/0004_profile.sql, rồi supabase/seed.sql
+#    (seed.sql tạo sẵn danh mục; 0002 = schema nhóm GĐ2; 0003 = GĐ3;
+#     0004 = hồ sơ người dùng: ảnh đại diện/bìa, ghi chú, giới thiệu)
 #    Tùy chọn dữ liệu mẫu nhóm 4 người: supabase/seed-demo.sql
 
 # 3. Cấu hình env
@@ -191,10 +193,23 @@ Mỗi ví có **số dư đầu kỳ**. Chuyển tiền giữa ví **không** t�
 - Sáng/Tối ở Cài đặt (tự nhớ lựa chọn). Số dư chạy tăng dần, sheet trượt
   từ dưới, hiệu ứng 150–300ms, tôn trọng "giảm chuyển động" của hệ điều hành.
 
+### Hồ sơ người dùng
+- **Cài đặt → Hồ sơ**: tên hiển thị (≤50 ký tự), ảnh đại diện (crop 1:1 →
+  512×512), ảnh bìa (crop 3:1 → 1500×500, có gợi ý vùng avatar đè), ghi chú
+  (≤100 ký tự), giới thiệu (≤500 ký tự). Ảnh chỉ nhận JPG/PNG/WebP ≤5MB,
+  tự nén WebP sau khi cắt; Hủy giữ ảnh cũ.
+- **Xem hồ sơ**: bấm avatar/tên của mình (góc app, sidebar) hoặc avatar/tên
+  thành viên trong nhóm (trang Thành viên, chồng avatar đầu nhóm). Chỉ hiện
+  ảnh bìa, avatar, tên, ghi chú, giới thiệu — không hiện email/số dư/giao dịch.
+- Đổi tên sẽ đồng bộ sang tên hiển thị trong các nhóm đang tham gia.
+- Ảnh lưu bucket `avatars` private, path `<user_id>/...`; chỉ chủ upload/xóa,
+  người cùng nhóm xem được (signed URL). "Xóa toàn bộ dữ liệu" xóa cả ảnh.
+
 ### Cài đặt
-- Đổi tên hiển thị, giao diện **Sáng/Tối**, hướng dẫn **cài PWA**,
+- Đổi tên hiển thị, giao diện **Sáng/Tối**, màu chủ đạo **Tím/Lá/Biển**,
+  hiệu ứng **Liquid Glass**, hướng dẫn **cài PWA**,
   quản lý ví (thêm/sửa/lưu trữ), xuất **CSV/Excel/PDF**, **xóa toàn bộ dữ liệu**
-  (gồm cả định kỳ, mục tiêu, sổ vay).
+  (gồm cả định kỳ, mục tiêu, sổ vay, hồ sơ & ảnh).
 
 ### PWA — cài ra màn hình chính
 - **Android/Chrome**: menu ⋮ → "Cài đặt ứng dụng" / "Thêm vào MH chính".
@@ -237,6 +252,7 @@ supabase/
   migrations/0001_init.sql   schema + RLS + storage (GĐ1)
   migrations/0002_groups.sql schema nhóm + RPC + RLS (GĐ2)
   migrations/0003_phase3.sql định kỳ + mục tiêu + sổ vay + RPC (GĐ3)
+  migrations/0004_profile.sql hồ sơ: avatar/cover/quote/about + bucket avatars + RLS
   seed.sql                   danh muc he thong
   seed-demo.sql              du lieu mau: 1 nhom 4 nguoi co khoan chi
 scripts/gen-icons.mjs        sinh icon PWA

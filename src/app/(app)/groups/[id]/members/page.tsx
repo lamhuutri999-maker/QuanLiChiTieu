@@ -2,10 +2,12 @@
 
 import { Button, Card, Input, Sheet } from "@/components/ui";
 import { GroupShell } from "@/components/GroupShell";
+import { ProfileView } from "@/components/ProfileView";
+import { UserAvatar } from "@/components/UserAvatar";
 import { formatVND } from "@/lib/money";
 import { edgesFor } from "@/lib/group";
 import { createClient } from "@/lib/supabase/client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { Crown, Link2, Share2, Ticket, Trash2, UserMinus, UserPlus } from "lucide-react";
 import QRCode from "qrcode";
@@ -22,6 +24,28 @@ export default function GroupMembersPage() {
 function Members({ data: d, groupId }: { data: ReturnType<typeof import("@/lib/useGroupData").useGroupData>; groupId: string }) {
   const [inviteSheet, setInviteSheet] = useState(false);
   const [error, setError] = useState("");
+  const [profiles, setProfiles] = useState<Record<string, { display_name: string; avatar_url: string | null }>>({});
+  const [viewUser, setViewUser] = useState<{ id: string; name: string } | null>(null);
+
+  // Lay avatar/name ho so cua cac thanh vien (RLS: nguoi cung nhom xem duoc)
+  const memberIds = d.members.map((m) => m.user_id).join(",");
+  useEffect(() => {
+    if (!memberIds) return;
+    let live = true;
+    createClient()
+      .from("profiles")
+      .select("id,display_name,avatar_url")
+      .in("id", memberIds.split(","))
+      .then(({ data }) => {
+        if (!live || !data) return;
+        const map: Record<string, { display_name: string; avatar_url: string | null }> = {};
+        for (const p of data) map[p.id] = p;
+        setProfiles(map);
+      });
+    return () => {
+      live = false;
+    };
+  }, [memberIds]);
 
   const { balances } = useMemo(() => {
     const expList = d.expenses.map((e) => ({
@@ -51,10 +75,10 @@ function Members({ data: d, groupId }: { data: ReturnType<typeof import("@/lib/u
             const isMe = m.id === d.me?.id;
             return (
               <div key={m.id} className="flex items-center gap-3 rounded-xl px-2 py-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-accent text-sm font-bold text-white">
-                  {m.display_name.slice(0, 1).toUpperCase()}
-                </span>
-                <div className="min-w-0 flex-1">
+                <UserAvatar name={m.display_name} path={profiles[m.user_id]?.avatar_url} size={36}
+                  onClick={() => setViewUser({ id: m.user_id, name: m.display_name })} />
+                <button type="button" onClick={() => setViewUser({ id: m.user_id, name: m.display_name })}
+                  className="tap min-w-0 flex-1 text-left">
                   <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
                     {m.display_name}
                     {m.role === "owner" && <Crown size={13} className="text-amber-500" />}
@@ -63,7 +87,7 @@ function Members({ data: d, groupId }: { data: ReturnType<typeof import("@/lib/u
                   <p className="text-xs text-muted">
                     {bal > 0 ? `được nhận ${formatVND(bal)}` : bal < 0 ? `đang nợ ${formatVND(-bal)}` : "đã tất toán"}
                   </p>
-                </div>
+                </button>
                 {d.isOwner && !isMe && (
                   <div className="flex gap-1">
                     {m.role !== "owner" ? (
@@ -110,6 +134,7 @@ function Members({ data: d, groupId }: { data: ReturnType<typeof import("@/lib/u
       )}
 
       <InviteSheet open={inviteSheet} groupId={groupId} groupName={d.group?.name ?? ""} invites={d.invites} isOwner={d.isOwner} onClose={() => setInviteSheet(false)} onChanged={d.refresh} />
+      <ProfileView userId={viewUser?.id ?? null} fallbackName={viewUser?.name} onClose={() => setViewUser(null)} />
     </div>
   );
 }

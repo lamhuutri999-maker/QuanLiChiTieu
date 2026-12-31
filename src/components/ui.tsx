@@ -135,11 +135,14 @@ export function Sheet({
   open,
   onClose,
   title,
+  bare = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** bo padding quanh children (dung cho noi dung full-bleed nhu ho so) */
+  bare?: boolean;
   children: ReactNode;
 }) {
   useEffect(() => {
@@ -184,7 +187,7 @@ export function Sheet({
                   </button>
                 </div>
               )}
-              <div className="overflow-y-auto px-5 pb-6 md:pb-8">{children}</div>
+              <div className={cn("overflow-y-auto", bare ? "" : "px-5 pb-6 md:pb-8")}>{children}</div>
             </motion.div>
           </div>
         </>
