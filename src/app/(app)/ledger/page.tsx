@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, EmptyState, Input, Sheet, Skeleton } from "@/components/ui";
+import { Button, Card, EmptyState, Input, MoneyInput, Sheet, Skeleton } from "@/components/ui";
 import { PageTitle } from "@/components/AppShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -165,7 +165,7 @@ function LedgerForm({ onSaved }: { onSaved: () => void }) {
           </button>
         ))}
       </div>
-      <Input inputMode="numeric" placeholder="Số tiền gốc (₫)" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+      <MoneyInput placeholder="Số tiền gốc (₫)" value={amount} onChange={setAmount} className="py-3 text-center text-2xl font-extrabold" />
       <div>
         <label className="mb-1 block text-sm font-medium text-muted">Hạn trả (tùy chọn)</label>
         <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
@@ -198,7 +198,7 @@ function RepayForm({ entry, onDone }: { entry: LedgerEntry; onDone: () => void }
       <p className="text-sm text-muted">
         Còn lại: <b>{formatVND(entry.remaining)}</b> / gốc {formatVND(entry.principal)}
       </p>
-      <Input inputMode="numeric" placeholder="Số tiền vừa trả (₫)" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+      <MoneyInput placeholder="Số tiền vừa trả (₫)" value={amount} onChange={setAmount} className="py-3 text-center text-2xl font-extrabold" />
       <button className="tap text-xs text-accent" onClick={() => setAmount(String(entry.remaining))}>Trả hết</button>
       {error && <p className="text-sm text-red-500">{error}</p>}
       <Button className="w-full" onClick={save} disabled={saving}>{saving ? "Đang lưu…" : "Ghi nhận"}</Button>

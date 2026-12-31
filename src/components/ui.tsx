@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { useEffect, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
+import { useEffect, useLayoutEffect, useRef, type ChangeEvent, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from "react";
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
@@ -40,6 +40,77 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
         "w-full rounded-xl border border-border bg-card px-4 py-3 text-base outline-none focus:ring-2 focus:ring-accent/40 min-h-[44px]",
         className
       )}
+      {...props}
+    />
+  );
+}
+
+const MONEY_MAX_DIGITS = 15;
+
+function moneyToDigits(s: string): string {
+  return s.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, MONEY_MAX_DIGITS);
+}
+
+function formatMoneyDigits(d: string): string {
+  return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
+}
+
+/** Vi tri caret sau khi da co `digitCount` chu so trong chuoi da format. */
+function caretAfterDigits(formatted: string, digitCount: number): number {
+  let seen = 0;
+  for (let i = 0; i < formatted.length; i++) {
+    if (formatted[i] >= "0" && formatted[i] <= "9") {
+      seen++;
+      if (seen === digitCount) return i + 1;
+    }
+  }
+  return formatted.length;
+}
+
+/**
+ * Ô nhập số tiền VND: hiển thị có dấu chấm hàng nghìn (1.000.000),
+ * `value`/`onChange` dùng chuỗi chữ số thuần ("1000000") — parseVND đọc trực tiếp.
+ * Dán "1.000.000 ₫" vẫn đúng; xóa hết thì rỗng; caret giữ đúng vị trí.
+ */
+export function MoneyInput({
+  value,
+  onChange,
+  className,
+  ...props
+}: {
+  value: string;
+  onChange: (rawDigits: string) => void;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type" | "inputMode">) {
+  const ref = useRef<HTMLInputElement>(null);
+  const caretDigits = useRef<number | null>(null);
+  const display = formatMoneyDigits(moneyToDigits(value));
+
+  useLayoutEffect(() => {
+    if (caretDigits.current !== null && ref.current) {
+      const pos = caretAfterDigits(display, caretDigits.current);
+      ref.current.setSelectionRange(pos, pos);
+      caretDigits.current = null;
+    }
+  });
+
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const el = e.target;
+    // So chu so dung truoc con tro trong gia tri MOI -> dat lai caret sau format
+    caretDigits.current = moneyToDigits(el.value.slice(0, el.selectionStart ?? el.value.length)).length;
+    onChange(moneyToDigits(el.value));
+  }
+
+  return (
+    <input
+      ref={ref}
+      type="text"
+      inputMode="numeric"
+      className={cn(
+        "w-full rounded-xl border border-border bg-card px-4 py-3 text-base outline-none focus:ring-2 focus:ring-accent/40 min-h-[44px]",
+        className
+      )}
+      value={display}
+      onChange={handleChange}
       {...props}
     />
   );

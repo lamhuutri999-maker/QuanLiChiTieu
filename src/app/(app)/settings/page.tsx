@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Input, Select, Sheet, Skeleton } from "@/components/ui";
+import { Button, Card, Input, MoneyInput, Select, Sheet, Skeleton } from "@/components/ui";
 import { PageTitle } from "@/components/AppShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -412,7 +412,7 @@ function WalletForm({ wallet, onClose, onSaved }: { wallet: Wallet | null; onClo
         </Select>
         <div>
           <label className="mb-1 block text-sm font-medium text-muted">Số dư đầu kỳ (₫)</label>
-          <Input inputMode="numeric" value={balance} onChange={(e) => setBalance(e.target.value)} />
+          <MoneyInput value={balance} onChange={setBalance} />
         </div>
         {error && <p className="text-sm text-red-500">{error}</p>}
         <Button className="w-full" onClick={save} disabled={saving}>{saving ? "Đang lưu…" : "Lưu"}</Button>
@@ -534,7 +534,7 @@ function BudgetSheet({ open, categories, budgets, onClose, onSaved }: { open: bo
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-muted">Số tiền (₫)</label>
-          <Input inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <MoneyInput placeholder="0" value={amount} onChange={setAmount} />
         </div>
         {error && <p className="text-sm text-red-500">{error}</p>}
         <Button className="w-full" onClick={save}>Lưu ngân sách</Button>

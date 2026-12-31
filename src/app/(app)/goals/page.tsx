@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, EmptyState, Input, Sheet, Skeleton } from "@/components/ui";
+import { Button, Card, EmptyState, Input, MoneyInput, Sheet, Skeleton } from "@/components/ui";
 import { PageTitle } from "@/components/AppShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -196,7 +196,7 @@ function GoalForm({ onSaved }: { onSaved: () => void }) {
       <Input placeholder="Tên mục tiêu (VD: Xe máy, Du lịch)" value={name} onChange={(e) => setName(e.target.value)} />
       <div>
         <label className="mb-1 block text-sm font-medium text-muted">Số tiền mục tiêu (₫)</label>
-        <Input inputMode="numeric" placeholder="0" value={target} onChange={(e) => setTarget(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+        <MoneyInput placeholder="0" value={target} onChange={setTarget} className="py-3 text-center text-2xl font-extrabold" />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium text-muted">Hạn (tùy chọn)</label>
@@ -249,7 +249,7 @@ function AdjustForm({ goal, mode, onDone }: { goal: Goal; mode: "in" | "out"; on
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">Đã có {formatVND(goal.saved_amount)} / {formatVND(goal.target_amount)}</p>
-      <Input inputMode="numeric" placeholder="Số tiền (₫)" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+      <MoneyInput placeholder="Số tiền (₫)" value={amount} onChange={setAmount} className="py-3 text-center text-2xl font-extrabold" />
       {error && <p className="text-sm text-red-500">{error}</p>}
       <Button className="w-full" onClick={save} disabled={saving}>{saving ? "Đang lưu…" : mode === "in" ? "Nạp tiền" : "Rút tiền"}</Button>
     </div>

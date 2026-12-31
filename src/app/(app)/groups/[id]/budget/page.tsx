@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Input, Select } from "@/components/ui";
+import { Button, Card, MoneyInput, Select } from "@/components/ui";
 import { GroupShell } from "@/components/GroupShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -76,7 +76,7 @@ function Budget({
             <option value="">Tổng chi nhóm</option>
             {expenseCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
-          <Input inputMode="numeric" placeholder="Số tiền (₫)" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <MoneyInput placeholder="Số tiền (₫)" value={amount} onChange={setAmount} />
           {error && <p className="text-sm text-red-500">{error}</p>}
           <Button className="w-full" onClick={save}><Plus size={16} /> Lưu ngân sách</Button>
         </div>

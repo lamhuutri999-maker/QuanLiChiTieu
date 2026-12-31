@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, EmptyState, Input, Select, Sheet } from "@/components/ui";
+import { Button, Card, EmptyState, Input, MoneyInput, Select, Sheet } from "@/components/ui";
 import { GroupShell } from "@/components/GroupShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -201,7 +201,7 @@ function FundSheet({
             <Input placeholder="Tên quỹ (VD: Quỹ sinh nhật, Quỹ đi chơi)" value={name} onChange={(e) => setName(e.target.value)} />
             <div>
               <label className="mb-1 block text-sm font-medium text-muted">Mục tiêu (₫, tùy chọn)</label>
-              <Input inputMode="numeric" placeholder="0" value={target} onChange={(e) => setTarget(e.target.value)} />
+              <MoneyInput placeholder="0" value={target} onChange={setTarget} />
             </div>
           </>
         )}
@@ -224,7 +224,7 @@ function FundSheet({
         )}
         <div>
           <label className="mb-1 block text-sm font-medium text-muted">Số tiền (₫)</label>
-          <Input inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+          <MoneyInput placeholder="0" value={amount} onChange={setAmount} className="py-3 text-center text-2xl font-extrabold" />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-muted">Ghi chú</label>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input, MoneyInput, Select } from "@/components/ui";
 import { parseVND } from "@/lib/money";
 import { enqueueTx, type QueuedTx } from "@/lib/offlineQueue";
 import { createClient } from "@/lib/supabase/client";
@@ -147,12 +147,10 @@ export function TransactionForm({
       {/* So tien */}
       <div>
         <label className="mb-1 block text-sm font-medium text-muted">Số tiền (₫)</label>
-        <Input
-          inputMode="numeric"
-          pattern="[0-9.,]*"
+        <MoneyInput
           placeholder="0"
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={setAmount}
           className="py-4 text-center text-3xl font-extrabold tracking-tight"
           autoFocus={!isEdit}
           required

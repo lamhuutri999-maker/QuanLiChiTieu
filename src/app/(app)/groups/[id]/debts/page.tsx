@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Input, Select, Sheet } from "@/components/ui";
+import { Button, Card, Input, MoneyInput, Select, Sheet } from "@/components/ui";
 import { GroupShell } from "@/components/GroupShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { edgesFor, VIETQR_BANKS, vietQRImageUrl } from "@/lib/group";
@@ -268,7 +268,7 @@ function PaymentSheet({
       <div className="space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium text-muted">Số tiền (₫)</label>
-          <Input inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+          <MoneyInput placeholder="0" value={amount} onChange={setAmount} className="py-3 text-center text-2xl font-extrabold" />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-muted">Ghi chú</label>

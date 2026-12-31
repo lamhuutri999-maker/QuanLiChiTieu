@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, EmptyState, Input, Select, Sheet, Skeleton } from "@/components/ui";
+import { Button, Card, EmptyState, Input, MoneyInput, Select, Sheet, Skeleton } from "@/components/ui";
 import { PageTitle } from "@/components/AppShell";
 import { formatVND, parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -204,7 +204,7 @@ function RecurringForm({ wallets, categories, onSaved }: {
           </button>
         ))}
       </div>
-      <Input inputMode="numeric" placeholder="Số tiền (₫)" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-3 text-center text-2xl font-extrabold" />
+      <MoneyInput placeholder="Số tiền (₫)" value={amount} onChange={setAmount} className="py-3 text-center text-2xl font-extrabold" />
       <Select value={freq} onChange={(e) => setFreq(e.target.value as RecurringFreq)}>
         {(Object.keys(FREQ_LABELS) as RecurringFreq[]).map((f) => <option key={f} value={f}>{FREQ_LABELS[f]}</option>)}
       </Select>

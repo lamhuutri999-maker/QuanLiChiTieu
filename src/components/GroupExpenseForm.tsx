@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input, MoneyInput, Select } from "@/components/ui";
 import { computeShares, type GroupExpense, type Member, type SplitMethod } from "@/lib/group";
 import { parseVND, formatVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -142,7 +142,7 @@ export function GroupExpenseForm({
       {/* So tien */}
       <div>
         <label className="mb-1 block text-sm font-medium text-muted">Tổng số tiền (₫)</label>
-        <Input inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} className="py-4 text-center text-3xl font-extrabold" required />
+        <MoneyInput placeholder="0" value={amount} onChange={setAmount} className="py-4 text-center text-3xl font-extrabold" required />
       </div>
 
       {/* Nguoi tra */}
@@ -160,7 +160,7 @@ export function GroupExpenseForm({
                 <option value="">— Chọn —</option>
                 {members.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
               </Select>
-              <Input className="w-32" inputMode="numeric" placeholder={payerRows.length === 1 ? "= tổng" : "Số tiền"} value={row.amount} onChange={(e) => setPayerRows((r) => r.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} />
+              <MoneyInput className="w-32" placeholder={payerRows.length === 1 ? "= tổng" : "Số tiền"} value={row.amount} onChange={(raw) => setPayerRows((r) => r.map((x, j) => j === i ? { ...x, amount: raw } : x))} />
               {payerRows.length > 1 && (
                 <button type="button" onClick={() => setPayerRows((r) => r.filter((_, j) => j !== i))} className="tap px-2 text-muted"><X size={18} /></button>
               )}
@@ -212,13 +212,22 @@ export function GroupExpenseForm({
               return (
                 <div key={id} className="flex items-center gap-2">
                   <span className="w-24 truncate text-sm font-medium">{memberName(id)}</span>
-                  <Input
-                    className="flex-1"
-                    inputMode={method === "amount" ? "numeric" : "decimal"}
-                    placeholder={valueLabel}
-                    value={values[id] ?? ""}
-                    onChange={(e) => setValues((v) => ({ ...v, [id]: e.target.value }))}
-                  />
+                  {method === "amount" ? (
+                    <MoneyInput
+                      className="flex-1"
+                      placeholder={valueLabel}
+                      value={values[id] ?? ""}
+                      onChange={(raw) => setValues((v) => ({ ...v, [id]: raw }))}
+                    />
+                  ) : (
+                    <Input
+                      className="flex-1"
+                      inputMode="decimal"
+                      placeholder={valueLabel}
+                      value={values[id] ?? ""}
+                      onChange={(e) => setValues((v) => ({ ...v, [id]: e.target.value }))}
+                    />
+                  )}
                   {share !== undefined && <span className="w-24 text-right text-xs text-muted">= {formatVND(share)}</span>}
                 </div>
               );

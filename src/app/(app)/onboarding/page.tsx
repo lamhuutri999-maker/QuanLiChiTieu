@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Input, Select } from "@/components/ui";
+import { Button, Card, Input, MoneyInput, Select } from "@/components/ui";
 import { parseVND } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import type { WalletType } from "@/lib/types";
@@ -77,7 +77,7 @@ export default function OnboardingPage() {
               <Select value={d.type} onChange={(e) => update(i, { type: e.target.value as WalletType })}>
                 {WALLET_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </Select>
-              <Input inputMode="numeric" placeholder="Số dư đầu kỳ" value={d.balance} onChange={(e) => update(i, { balance: e.target.value })} />
+              <MoneyInput placeholder="Số dư đầu kỳ" value={d.balance} onChange={(raw) => update(i, { balance: raw })} />
             </div>
           </Card>
         ))}
