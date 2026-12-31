@@ -15,7 +15,7 @@ export default function NewTransactionPage() {
   // Esc -> quay lai trang giao dich
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") router.push("/transactions");
+      if (e.key === "Escape" && !document.querySelector('[role="dialog"]')) router.push("/transactions");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

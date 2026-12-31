@@ -1,13 +1,14 @@
 "use client";
 
-import { Button, Input, MoneyInput, Select } from "@/components/ui";
+import { Button, Input, MoneyInput, Select, Sheet } from "@/components/ui";
+import { CategoryForm } from "@/components/CategoryForm";
 import { parseVND } from "@/lib/money";
 import { enqueueTx, type QueuedTx } from "@/lib/offlineQueue";
 import { createClient } from "@/lib/supabase/client";
 import { suggestCategory } from "@/lib/suggest";
 import type { Category, Transaction, Wallet } from "@/lib/types";
 import { cn, todayVN, TX_KINDS } from "@/lib/utils";
-import { Sparkles, WifiOff } from "lucide-react";
+import { Plus, Sparkles, WifiOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -34,8 +35,12 @@ export function TransactionForm({
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [receipt, setReceipt] = useState<File | null>(null);
+  const [catSheet, setCatSheet] = useState(false);
+  const [localCats, setLocalCats] = useState<Category[]>([]);
 
-  const kindCats = categories.filter((c) => c.kind === (kind === "income" ? "income" : "expense"));
+  // Danh muc moi tao trong form duoc hien ngay (khong can reload trang)
+  const allCategories = [...categories, ...localCats.filter((c) => !categories.some((x) => x.id === c.id))];
+  const kindCats = allCategories.filter((c) => c.kind === (kind === "income" ? "income" : "expense"));
   const activeWallets = wallets.filter((w) => !w.archived_at);
   const suggested =
     !isEdit && kind !== "transfer" && !categoryId && note.trim().length >= 2
@@ -190,6 +195,13 @@ export function TransactionForm({
                 {c.name}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setCatSheet(true)}
+              className="tap flex items-center gap-1 rounded-full border border-dashed border-accent/60 px-3 py-1.5 text-sm font-semibold text-accent"
+            >
+              <Plus size={15} /> Thêm
+            </button>
           </div>
         </div>
       )}
@@ -253,6 +265,20 @@ export function TransactionForm({
       <Button type="submit" className="w-full py-4 text-base" disabled={saving}>
         {saving ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu giao dịch"}
       </Button>
+
+      {/* Hop thoai them danh muc — loai theo tab Chi/Thu dang chon */}
+      <Sheet open={catSheet} onClose={() => setCatSheet(false)} title="Thêm danh mục">
+        <CategoryForm
+          key={`${kind}-${String(catSheet)}`}
+          categories={allCategories}
+          defaultKind={kind === "income" ? "income" : "expense"}
+          lockKind
+          onSaved={(cat) => {
+            setLocalCats((cs) => [...cs, cat]);
+            setCategoryId(cat.id);
+          }}
+        />
+      </Sheet>
     </form>
   );
 }

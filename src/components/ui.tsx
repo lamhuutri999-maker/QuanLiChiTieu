@@ -167,6 +167,8 @@ export function Sheet({
           {/* Mobile: sheet truot tu day | Desktop (>=768px): hop thoai giua man hinh */}
           <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
             <motion.div
+              role="dialog"
+              aria-modal="true"
               className="pointer-events-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border-t border-border bg-card pb-safe shadow-2xl md:mx-4 md:rounded-3xl md:border"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}

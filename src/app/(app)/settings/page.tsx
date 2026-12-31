@@ -8,27 +8,15 @@ import type { Category, Wallet, WalletType } from "@/lib/types";
 import { useFinance } from "@/lib/useFinance";
 import { monthKey, WALLET_TYPES } from "@/lib/utils";
 import {
-  BookOpen, Car, CalendarClock, Download, Ellipsis, FileSpreadsheet, FileText, Gamepad2,
-  Gift, HandCoins, HeartPulse, Home, Landmark, Moon, PiggyBank, Plus, Receipt, ShoppingBag,
-  Smartphone, Store, Sun, Trash2, Upload, Utensils, Wallet as WalletIcon, Zap, LogOut,
-  type LucideIcon,
+  CalendarClock, Download, FileSpreadsheet, FileText, HandCoins, Moon, PiggyBank, Plus,
+  Sun, Trash2, Upload, Wallet as WalletIcon, LogOut,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const ICONS: Record<string, LucideIcon> = {
-  utensils: Utensils, car: Car, home: Home, zap: Zap, "book-open": BookOpen,
-  "heart-pulse": HeartPulse, "gamepad-2": Gamepad2, "shopping-bag": ShoppingBag,
-  ellipsis: Ellipsis, wallet: WalletIcon, gift: Gift, store: Store,
-  "hand-coins": HandCoins, "plus-circle": Plus, banknote: WalletIcon,
-  landmark: Landmark, smartphone: Smartphone, "piggy-bank": PiggyBank, tag: Receipt,
-};
-
-export function CategoryIcon({ name, size = 16, color }: { name: string; size?: number; color?: string }) {
-  const Icon = ICONS[name] ?? Receipt;
-  return <Icon size={size} color={color} />;
-}
+import { CategoryIcon } from "@/components/CategoryIcon";
+import { CategoryForm as SharedCategoryForm } from "@/components/CategoryForm";
 
 export default function SettingsPage() {
   const { profile, wallets, categories, transactions, budgets, loading, refresh } = useFinance();
@@ -356,7 +344,7 @@ export default function SettingsPage() {
 
       {/* Sheets */}
       <WalletSheet open={!!walletSheet} wallet={walletSheet === "new" ? null : walletSheet} onClose={() => setWalletSheet(null)} onSaved={refresh} />
-      <CategorySheet open={catSheet} onClose={() => setCatSheet(false)} onSaved={refresh} />
+      <CategorySheet open={catSheet} categories={categories} onClose={() => setCatSheet(false)} onSaved={refresh} />
       <BudgetSheet open={budgetSheet} categories={categories} budgets={budgets} onClose={() => setBudgetSheet(false)} onSaved={refresh} />
       </div>
     </div>
@@ -460,69 +448,11 @@ function WalletForm({ wallet, onClose, onSaved }: { wallet: Wallet | null; onClo
   );
 }
 
-const CAT_ICON_CHOICES = ["utensils", "car", "home", "zap", "book-open", "heart-pulse", "gamepad-2", "shopping-bag", "gift", "store", "wallet", "ellipsis"];
-const CAT_COLORS = ["#f97316", "#3b82f6", "#8b5cf6", "#eab308", "#10b981", "#ef4444", "#ec4899", "#6366f1", "#6b7280"];
-
-function CategorySheet({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
+function CategorySheet({ open, categories, onClose, onSaved }: { open: boolean; categories: Category[]; onClose: () => void; onSaved: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="Thêm danh mục">
-      <CategoryForm onClose={onClose} onSaved={onSaved} />
+      <SharedCategoryForm categories={categories} onClose={onClose} onSaved={() => onSaved()} />
     </Sheet>
-  );
-}
-
-function CategoryForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
-  const [name, setName] = useState("");
-  const [kind, setKind] = useState<"expense" | "income">("expense");
-  const [icon, setIcon] = useState("tag");
-  const [color, setColor] = useState(CAT_COLORS[0]);
-  const [error, setError] = useState("");
-
-  async function save() {
-    if (!name.trim()) { setError("Nhập tên danh mục"); return; }
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    await supabase.from("categories").insert({ user_id: user.id, name: name.trim(), kind, icon, color, is_system: false });
-    onSaved();
-    onClose();
-  }
-
-  return (
-    <div className="space-y-4">
-        <Input placeholder="Tên danh mục" value={name} onChange={(e) => setName(e.target.value)} />
-        <div className="grid grid-cols-2 gap-2">
-          {(["expense", "income"] as const).map((k) => (
-            <button key={k} type="button" onClick={() => setKind(k)}
-              className={`tap rounded-xl border py-2.5 text-sm font-semibold ${kind === k ? "border-transparent bg-accent-solid text-white" : "border-border text-muted"}`}>
-              {k === "expense" ? "Khoản chi" : "Khoản thu"}
-            </button>
-          ))}
-        </div>
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-muted">Icon</p>
-          <div className="flex flex-wrap gap-2">
-            {CAT_ICON_CHOICES.map((ic) => (
-              <button key={ic} type="button" onClick={() => setIcon(ic)}
-                className={`tap flex h-10 w-10 items-center justify-center rounded-xl border ${icon === ic ? "border-accent bg-accent/10" : "border-border"}`}>
-                <CategoryIcon name={ic} size={18} color={color} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-muted">Màu</p>
-          <div className="flex gap-2">
-            {CAT_COLORS.map((c) => (
-              <button key={c} type="button" onClick={() => setColor(c)}
-                className={`tap h-8 w-8 rounded-full border-2 ${color === c ? "border-foreground" : "border-transparent"}`}
-                style={{ background: c }} aria-label={c} />
-            ))}
-          </div>
-        </div>
-        {error && <p className="text-sm text-red-500">{error}</p>}
-        <Button className="w-full" onClick={save}>Thêm danh mục</Button>
-    </div>
   );
 }
 
