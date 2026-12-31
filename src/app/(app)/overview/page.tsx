@@ -103,23 +103,27 @@ export default function OverviewPage() {
   return (
     <div className="space-y-4">
       <FadeIn>
-        <Card className="bg-gradient-accent p-5 text-white shadow-lg">
-          <p className="text-sm opacity-80">Tổng số dư</p>
-          <p className="mt-1 text-3xl font-extrabold">
-            <AnimatedAmount value={stats.totalBalance} />
-          </p>
-          <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-            <div className="rounded-xl bg-white/15 p-2">
-              <p className="text-xs opacity-80">Thu tháng này</p>
-              <p className="font-bold text-emerald-200">+{formatVND(stats.income)}</p>
+        <Card className="bg-gradient-accent p-5 text-white shadow-lg lg:p-6">
+          <div className="lg:flex lg:items-center lg:gap-10">
+            <div className="shrink-0">
+              <p className="text-sm opacity-80">Tổng số dư</p>
+              <p className="mt-1 text-3xl font-extrabold lg:text-4xl">
+                <AnimatedAmount value={stats.totalBalance} />
+              </p>
             </div>
-            <div className="rounded-xl bg-white/15 p-2">
-              <p className="text-xs opacity-80">Chi tháng này</p>
-              <p className="font-bold text-red-200">−{formatVND(stats.expense)}</p>
-            </div>
-            <div className="rounded-xl bg-white/15 p-2">
-              <p className="text-xs opacity-80">Còn lại</p>
-              <p className="font-bold">{formatSignedVND(stats.net)}</p>
+            <div className="mt-3 grid flex-1 grid-cols-3 gap-2 text-center text-sm lg:mt-0">
+              <div className="rounded-xl bg-white/15 p-2 lg:p-3">
+                <p className="text-xs opacity-80">Thu tháng này</p>
+                <p className="font-bold text-emerald-200">+{formatVND(stats.income)}</p>
+              </div>
+              <div className="rounded-xl bg-white/15 p-2 lg:p-3">
+                <p className="text-xs opacity-80">Chi tháng này</p>
+                <p className="font-bold text-red-200">−{formatVND(stats.expense)}</p>
+              </div>
+              <div className="rounded-xl bg-white/15 p-2 lg:p-3">
+                <p className="text-xs opacity-80">Còn lại</p>
+                <p className="font-bold">{formatSignedVND(stats.net)}</p>
+              </div>
             </div>
           </div>
         </Card>
@@ -138,51 +142,58 @@ export default function OverviewPage() {
         </FadeIn>
       )}
 
-      <FadeIn delay={0.1}>
-        <Card className="p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-bold">Chi theo danh mục</h3>
-            {diff !== null && (
-              <span className={`flex items-center gap-1 text-xs font-semibold ${diff <= 0 ? "text-emerald-500" : "text-red-500"}`}>
-                {diff <= 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
-                {diff > 0 ? "+" : ""}{diff}% so với tháng trước
-              </span>
+      {/* Bieu do: desktop = ngay trai 2/3, danh muc phai 1/3; mobile giu thu tu cu (danh muc truoc) */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <FadeIn delay={0.1}>
+          <Card className="flex h-full flex-col p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="font-bold">Chi theo danh mục</h3>
+              {diff !== null && (
+                <span className={`flex items-center gap-1 text-xs font-semibold ${diff <= 0 ? "text-emerald-500" : "text-red-500"}`}>
+                  {diff <= 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
+                  {diff > 0 ? "+" : ""}{diff}% so với tháng trước
+                </span>
+              )}
+            </div>
+            {stats.pieData.length ? (
+              <CategoryPie data={stats.pieData} />
+            ) : (
+              <EmptyState title="Chưa có chi tiêu tháng này" hint="Bấm + để ghi khoản đầu tiên" />
             )}
-          </div>
-          {stats.pieData.length ? (
-            <CategoryPie data={stats.pieData} />
-          ) : (
-            <EmptyState title="Chưa có chi tiêu tháng này" hint="Bấm + để ghi khoản đầu tiên" />
-          )}
-          <div className="mt-2 space-y-1.5">
-            {stats.pieData.slice(0, 5).map((d) => (
-              <div key={d.name} className="flex items-center gap-2 text-sm">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
-                <span className="flex-1 truncate">{d.name}</span>
-                <span className="font-semibold">{formatVND(d.value)}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </FadeIn>
+            <div className="mt-2 space-y-1.5">
+              {stats.pieData.slice(0, 5).map((d) => (
+                <div key={d.name} className="flex items-center gap-2 text-sm">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
+                  <span className="flex-1 truncate">{d.name}</span>
+                  <span className="font-semibold">{formatVND(d.value)}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </FadeIn>
 
-      <FadeIn delay={0.15}>
-        <Card className="p-4">
-          <h3 className="mb-2 font-bold">Thu / Chi theo ngày</h3>
-          <DailyBars data={stats.daily} />
-          <div className="mt-2 flex gap-4 text-xs text-muted">
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Thu</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-500" /> Chi</span>
-          </div>
-        </Card>
-      </FadeIn>
+        <FadeIn delay={0.15} className="lg:order-first lg:col-span-2">
+          <Card className="flex h-full flex-col p-4">
+            <h3 className="mb-2 font-bold">Thu / Chi theo ngày</h3>
+            <div className="min-h-[200px] flex-1">
+              <DailyBars data={stats.daily} />
+            </div>
+            <div className="mt-2 flex gap-4 text-xs text-muted">
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Thu</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-500" /> Chi</span>
+            </div>
+          </Card>
+        </FadeIn>
+      </div>
 
-      <FadeIn delay={0.2}>
+      {/* Vi (2/5) + Giao dich gan day (3/5) tren desktop */}
+      <div className="grid gap-4 lg:grid-cols-5">
+      <FadeIn delay={0.2} className="lg:col-span-2">
         <div className="flex items-center justify-between">
           <h3 className="font-bold">Ví của bạn</h3>
           <Link href="/settings" className="text-sm text-accent">Quản lý</Link>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
           {wallets.map((w, i) => (
             <motion.div key={w.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05 }}>
               <Card className="p-3">
@@ -202,7 +213,7 @@ export default function OverviewPage() {
         </div>
       </FadeIn>
 
-      <FadeIn delay={0.25}>
+      <FadeIn delay={0.25} className="lg:col-span-3">
         <div className="flex items-center justify-between">
           <h3 className="font-bold">Giao dịch gần đây</h3>
           <Link href="/transactions" className="text-sm text-accent">Xem tất cả</Link>
@@ -234,6 +245,7 @@ export default function OverviewPage() {
           })}
         </Card>
       </FadeIn>
+      </div>
     </div>
   );
 }

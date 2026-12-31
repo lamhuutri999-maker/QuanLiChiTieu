@@ -87,7 +87,8 @@ export default function RecurringPage() {
       {rules.length === 0 ? (
         <Card><EmptyState icon={<CalendarClock size={40} className="text-muted" />} title="Chưa có khoản định kỳ" hint="VD: Lương ngày 1, Tiền nhà ngày 5, Netflix hàng tháng." /></Card>
       ) : (
-        rules.map((r) => {
+        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+        {rules.map((r) => {
           const cat = categories.find((c) => c.id === r.category_id);
           const w = wallets.find((x) => x.id === r.wallet_id);
           const overdue = r.active && r.next_due <= today;
@@ -119,7 +120,8 @@ export default function RecurringPage() {
               </div>
             </Card>
           );
-        })
+        })}
+        </div>
       )}
 
       <Button variant="secondary" className="w-full" onClick={() => setSheet(true)}>

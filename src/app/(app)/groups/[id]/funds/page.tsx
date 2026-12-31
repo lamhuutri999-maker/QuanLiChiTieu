@@ -58,7 +58,8 @@ function Funds({ data: d, groupId }: { data: ReturnType<typeof import("@/lib/use
       {d.funds.length === 0 ? (
         <Card><EmptyState icon={<PiggyBank size={40} className="text-muted" />} title="Chưa có quỹ" hint="Tạo quỹ chung để cả nhóm đóng góp và chi tiêu." /></Card>
       ) : (
-        fundStats.map((fs) => (
+        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+        {fundStats.map((fs) => (
           <Card key={fs.fund.id} className="p-4">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="font-bold">{fs.fund.name}</h3>
@@ -81,7 +82,8 @@ function Funds({ data: d, groupId }: { data: ReturnType<typeof import("@/lib/use
               </Button>
             </div>
           </Card>
-        ))
+        ))}
+        </div>
       )}
 
       <Button variant="secondary" className="w-full" onClick={() => setFundSheet("new")}>

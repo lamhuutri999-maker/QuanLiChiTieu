@@ -66,7 +66,8 @@ export default function LedgerPage() {
       {shown.length === 0 ? (
         <Card><EmptyState icon={<HandCoins size={40} className="text-muted" />} title="Chưa có khoản nào" hint="Ghi lại tiền bạn cho vay hoặc đi vay." /></Card>
       ) : (
-        shown.map((e) => {
+        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+        {shown.map((e) => {
           const pct = Math.round(((e.principal - e.remaining) / e.principal) * 100);
           const settled = !!e.settled_at;
           return (
@@ -100,7 +101,8 @@ export default function LedgerPage() {
               {settled && <p className="mt-1 text-xs text-emerald-500">Đã tất toán {e.settled_at ? fmtDate(e.settled_at.slice(0, 10)) : ""}</p>}
             </Card>
           );
-        })
+        })}
+        </div>
       )}
 
       <Button variant="secondary" className="w-full" onClick={() => setSheet("new")}>

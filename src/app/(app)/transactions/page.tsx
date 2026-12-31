@@ -76,12 +76,12 @@ export default function TransactionsPage() {
           <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
           <Input className="pl-10" placeholder="Tìm theo ghi chú, danh mục, số tiền…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
           {(["all", "expense", "income", "transfer"] as const).map((k) => (
             <button
               key={k}
               onClick={() => setKind(k)}
-              className={`tap shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${kind === k ? "bg-gradient-accent text-white" : "bg-card border border-border text-muted"}`}
+              className={`tap shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${kind === k ? "bg-gradient-accent text-white" : "bg-card border border-border text-muted hover:border-accent/50 hover:text-foreground"}`}
             >
               {k === "all" ? "Tất cả" : k === "expense" ? "Chi" : k === "income" ? "Thu" : "Chuyển"}
             </button>
@@ -101,44 +101,95 @@ export default function TransactionsPage() {
 
       {loading ? (
         <div className="space-y-2">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
-      ) : grouped.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <EmptyState title="Không có giao dịch" hint="Thử đổi bộ lọc hoặc bấm + để thêm" />
       ) : (
-        grouped.map(([date, list]) => (
-          <div key={date}>
-            <p className="mb-1.5 mt-3 text-xs font-semibold uppercase tracking-wide text-muted">
-              {date === todayVN() ? "Hôm nay" : fmtDate(date)}
-            </p>
-            <Card className="divide-y divide-border">
-              {list.map((t) => {
-                const cat = catOf(t);
-                const isIn = t.kind === "income";
-                const isTr = t.kind === "transfer";
-                const w = walletOf(t.wallet_id);
-                const w2 = walletOf(t.to_wallet_id);
-                return (
-                  <button key={t.id} onClick={() => setDetail(t)} className="tap flex w-full items-center gap-3 px-4 py-3 text-left">
-                    <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                      style={{ background: isTr ? "#6366f1" : (cat?.color ?? "#6b7280") }}
+        <>
+          {/* ===== Bang tren desktop (>=768px) ===== */}
+          <Card className="hidden overflow-hidden md:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-border/30 text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                  <th className="px-4 py-3">Ngày</th>
+                  <th className="px-4 py-3">Danh mục</th>
+                  <th className="px-4 py-3">Ghi chú</th>
+                  <th className="px-4 py-3">Ví</th>
+                  <th className="px-4 py-3 text-right">Số tiền</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filtered.map((t) => {
+                  const cat = catOf(t);
+                  const isIn = t.kind === "income";
+                  const isTr = t.kind === "transfer";
+                  const w = walletOf(t.wallet_id);
+                  const w2 = walletOf(t.to_wallet_id);
+                  return (
+                    <tr
+                      key={t.id}
+                      onClick={() => setDetail(t)}
+                      className="cursor-pointer transition-colors hover:bg-border/30"
                     >
-                      {isTr ? "⇄" : isIn ? "+" : "−"}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{t.note || cat?.name || (isTr ? "Chuyển tiền" : "Giao dịch")}</p>
-                      <p className="truncate text-xs text-muted">
-                        {isTr ? `${w?.name ?? "?"} → ${w2?.name ?? "?"}` : `${cat?.name ?? ""}${w ? ` · ${w.name}` : ""}`}
-                      </p>
-                    </div>
-                    <span className={`text-sm font-bold ${isIn ? "text-emerald-500" : isTr ? "text-accent" : "text-red-500"}`}>
-                      {isTr ? "" : isIn ? "+" : "−"}{formatVND(t.amount)}
-                    </span>
-                  </button>
-                );
-              })}
-            </Card>
+                      <td className="whitespace-nowrap px-4 py-3 text-muted">{fmtDate(t.occurred_on)}</td>
+                      <td className="px-4 py-3">
+                        <span className="flex items-center gap-2">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: isTr ? "#6366f1" : (cat?.color ?? "#6b7280") }} />
+                          <span className="font-medium">{isTr ? "Chuyển tiền" : (cat?.name ?? "—")}</span>
+                        </span>
+                      </td>
+                      <td className="max-w-[220px] truncate px-4 py-3 text-muted">{t.note || "—"}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-muted">
+                        {isTr ? `${w?.name ?? "?"} → ${w2?.name ?? "?"}` : (w?.name ?? "—")}
+                      </td>
+                      <td className={`whitespace-nowrap px-4 py-3 text-right font-bold ${isIn ? "text-emerald-500" : isTr ? "text-accent" : "text-red-500"}`}>
+                        {isTr ? formatVND(t.amount) : `${isIn ? "+" : "−"}${formatVND(t.amount)}`}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </Card>
+
+          {/* ===== Nhom theo ngay tren mobile (<768px) ===== */}
+          <div className="md:hidden">
+            {grouped.map(([date, list]) => (
+              <div key={date}>
+                <p className="mb-1.5 mt-3 text-xs font-semibold uppercase tracking-wide text-muted">
+                  {date === todayVN() ? "Hôm nay" : fmtDate(date)}
+                </p>
+                <Card className="divide-y divide-border">
+                  {list.map((t) => {
+                    const cat = catOf(t);
+                    const isIn = t.kind === "income";
+                    const isTr = t.kind === "transfer";
+                    const w = walletOf(t.wallet_id);
+                    const w2 = walletOf(t.to_wallet_id);
+                    return (
+                      <button key={t.id} onClick={() => setDetail(t)} className="tap flex w-full items-center gap-3 px-4 py-3 text-left">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                          style={{ background: isTr ? "#6366f1" : (cat?.color ?? "#6b7280") }}
+                        >
+                          {isTr ? "⇄" : isIn ? "+" : "−"}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{t.note || cat?.name || (isTr ? "Chuyển tiền" : "Giao dịch")}</p>
+                          <p className="truncate text-xs text-muted">
+                            {isTr ? `${w?.name ?? "?"} → ${w2?.name ?? "?"}` : `${cat?.name ?? ""}${w ? ` · ${w.name}` : ""}`}
+                          </p>
+                        </div>
+                        <span className={`text-sm font-bold ${isIn ? "text-emerald-500" : isTr ? "text-accent" : "text-red-500"}`}>
+                          {isTr ? "" : isIn ? "+" : "−"}{formatVND(t.amount)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </Card>
+              </div>
+            ))}
           </div>
-        ))
+        </>
       )}
 
       <Sheet open={!!detail} onClose={() => setDetail(null)} title="Chi tiết">

@@ -149,22 +149,47 @@ export default function SettingsPage() {
 
   if (loading) return <div className="space-y-3"><Skeleton className="h-20 w-full" /><Skeleton className="h-40 w-full" /></div>;
 
+  const SETTINGS_NAV = [
+    { id: "profile", label: "Hồ sơ" },
+    { id: "theme", label: "Giao diện" },
+    { id: "app", label: "Ứng dụng" },
+    { id: "tools", label: "Tiện ích" },
+    { id: "wallets", label: "Ví" },
+    { id: "categories", label: "Danh mục" },
+    { id: "budgets", label: "Ngân sách" },
+    { id: "data", label: "Dữ liệu" },
+  ];
+
   return (
-    <div className="space-y-5">
+    <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-8">
+      {/* Menu trai tren desktop */}
+      <aside className="hidden lg:block">
+        <div className="sticky top-4 space-y-0.5">
+          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-wide text-muted">Cài đặt</p>
+          {SETTINGS_NAV.map((s) => (
+            <a key={s.id} href={`#${s.id}`}
+              className="tap block rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-border/50 hover:text-foreground">
+              {s.label}
+            </a>
+          ))}
+        </div>
+      </aside>
+
+      <div className="min-w-0 space-y-5">
       <PageTitle>Cài đặt</PageTitle>
 
       {/* Ho so */}
-      <Card className="p-4">
+      <div id="profile" className="scroll-mt-20"><Card className="p-4">
         <h3 className="mb-3 font-bold">Hồ sơ</h3>
         <div className="flex gap-2">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên hiển thị" />
           <Button onClick={saveName} variant="secondary" className="shrink-0 px-4">{saved ? "Đã lưu" : "Lưu"}</Button>
         </div>
         <p className="mt-2 text-xs text-muted">{profile?.id}</p>
-      </Card>
+      </Card></div>
 
       {/* Giao dien */}
-      <Card className="p-4">
+      <div id="theme" className="scroll-mt-20"><Card className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold">
             {theme === "dark" ? <Moon size={18} /> : <Sun size={18} />} Giao diện
@@ -173,10 +198,10 @@ export default function SettingsPage() {
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${theme === "dark" ? "left-[22px]" : "left-0.5"}`} />
           </button>
         </div>
-      </Card>
+      </Card></div>
 
       {/* Cai dat ung dung */}
-      <Card className="p-4">
+      <div id="app" className="scroll-mt-20"><Card className="p-4">
         <h3 className="mb-2 font-bold">Ứng dụng</h3>
         {installEvt && (
           <Button variant="secondary" className="mb-2 w-full" onClick={async () => { installEvt.prompt(); setInstallEvt(null); }}>
@@ -184,10 +209,28 @@ export default function SettingsPage() {
           </Button>
         )}
         <InstallGuide />
-      </Card>
+      </Card></div>
+
+      {/* Tien ich */}
+      <div id="tools" className="scroll-mt-20"><Card className="p-4">
+        <h3 className="mb-2 font-bold">Tiện ích</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { href: "/recurring", icon: CalendarClock, label: "Khoản định kỳ" },
+            { href: "/goals", icon: PiggyBank, label: "Mục tiêu tiết kiệm" },
+            { href: "/ledger", icon: HandCoins, label: "Sổ vay/cho vay" },
+            { href: "/import", icon: Upload, label: "Nhập CSV" },
+          ].map((l) => (
+            <Link key={l.href} href={l.href}
+              className="tap flex items-center gap-2.5 rounded-xl border border-border px-3 py-3 text-sm font-medium transition-colors hover:border-accent/50">
+              <l.icon size={18} className="text-accent" /> {l.label}
+            </Link>
+          ))}
+        </div>
+      </Card></div>
 
       {/* Vi */}
-      <Card className="p-4">
+      <div id="wallets" className="scroll-mt-20"><Card className="p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="font-bold">Ví của tôi</h3>
           <button onClick={() => setWalletSheet("new")} className="tap flex items-center gap-1 text-sm font-semibold text-accent">
@@ -206,10 +249,10 @@ export default function SettingsPage() {
           ))}
           {wallets.length === 0 && <p className="text-sm text-muted">Chưa có ví — hãy tạo ví đầu tiên.</p>}
         </div>
-      </Card>
+      </Card></div>
 
       {/* Danh muc */}
-      <div id="categories"><Card className="p-4">
+      <div id="categories" className="scroll-mt-20"><Card className="p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="font-bold">Danh mục tùy chỉnh</h3>
           <button onClick={() => setCatSheet(true)} className="tap flex items-center gap-1 text-sm font-semibold text-accent">
@@ -227,7 +270,7 @@ export default function SettingsPage() {
       </Card></div>
 
       {/* Ngan sach */}
-      <div id="budgets"><Card className="p-4">
+      <div id="budgets" className="scroll-mt-20"><Card className="p-4">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="font-bold">Ngân sách {monthLabelLocal(mk)}</h3>
           <button onClick={() => setBudgetSheet(true)} className="tap flex items-center gap-1 text-sm font-semibold text-accent">
@@ -250,26 +293,8 @@ export default function SettingsPage() {
         </div>
       </Card></div>
 
-      {/* Tien ich */}
-      <Card className="p-4">
-        <h3 className="mb-2 font-bold">Tiện ích</h3>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { href: "/recurring", icon: CalendarClock, label: "Khoản định kỳ" },
-            { href: "/goals", icon: PiggyBank, label: "Mục tiêu tiết kiệm" },
-            { href: "/ledger", icon: HandCoins, label: "Sổ vay/cho vay" },
-            { href: "/import", icon: Upload, label: "Nhập CSV" },
-          ].map((l) => (
-            <Link key={l.href} href={l.href}
-              className="tap flex items-center gap-2.5 rounded-xl border border-border px-3 py-3 text-sm font-medium">
-              <l.icon size={18} className="text-accent" /> {l.label}
-            </Link>
-          ))}
-        </div>
-      </Card>
-
       {/* Du lieu */}
-      <Card className="p-4">
+      <div id="data" className="scroll-mt-20"><Card className="p-4">
         <h3 className="mb-2 font-bold">Dữ liệu</h3>
         <div className="space-y-2">
           <Button variant="secondary" className="w-full justify-start" onClick={exportCSV}>
@@ -286,7 +311,7 @@ export default function SettingsPage() {
           </Button>
         </div>
         <p className="mt-2 text-xs text-muted">Riêng tư: dữ liệu chỉ bạn thấy (Row Level Security). Ảnh hóa đơn lưu riêng tư.</p>
-      </Card>
+      </Card></div>
 
       <Button variant="ghost" className="w-full text-red-500" onClick={signOut}>
         <LogOut size={16} /> Đăng xuất
@@ -296,6 +321,7 @@ export default function SettingsPage() {
       <WalletSheet open={!!walletSheet} wallet={walletSheet === "new" ? null : walletSheet} onClose={() => setWalletSheet(null)} onSaved={refresh} />
       <CategorySheet open={catSheet} onClose={() => setCatSheet(false)} onSaved={refresh} />
       <BudgetSheet open={budgetSheet} categories={categories} budgets={budgets} onClose={() => setBudgetSheet(false)} onSaved={refresh} />
+      </div>
     </div>
   );
 }

@@ -60,6 +60,7 @@ export default function ReportsPage() {
         <Card className="p-3"><p className="text-xs text-muted">Còn lại</p><p className="font-bold">{formatVND(data.net)}</p></Card>
       </div>
 
+      <div className="grid gap-4 md:grid-cols-2">
       <Card className="p-4">
         <h3 className="mb-3 font-bold">Chi theo danh mục</h3>
         {data.catRows.length === 0 ? (
@@ -117,6 +118,7 @@ export default function ReportsPage() {
           </div>
         )}
       </Card>
+      </div>
 
       <p className="text-center text-xs text-muted">{data.count} giao dịch trong tháng</p>
     </div>

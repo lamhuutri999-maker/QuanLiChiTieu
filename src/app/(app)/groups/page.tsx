@@ -116,7 +116,8 @@ export default function GroupsPage() {
           />
         </Card>
       ) : (
-        groups.map((g, i) => (
+        <div className="grid gap-3 md:grid-cols-2">
+        {groups.map((g, i) => (
           <motion.div key={g.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
             <Link href={`/groups/${g.id}`}>
               <Card className="tap p-4">
@@ -132,7 +133,8 @@ export default function GroupsPage() {
               </Card>
             </Link>
           </motion.div>
-        ))
+        ))}
+        </div>
       )}
     </div>
   );

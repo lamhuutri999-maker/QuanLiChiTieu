@@ -68,6 +68,7 @@ function Budget({
 
   return (
     <div className="space-y-4">
+      <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
       <Card className="p-4">
         <h3 className="mb-2 font-bold">Đặt ngân sách {monthLabel(mk)}</h3>
         <div className="space-y-3">
@@ -130,6 +131,7 @@ function Budget({
           </div>
         )}
       </Card>
+      </div>
 
       {/* Chi theo danh muc thang */}
       <Card className="p-4">

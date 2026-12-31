@@ -1,12 +1,12 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { BackgroundTasks } from "@/components/BackgroundTasks";
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { BarChart3, LayoutDashboard, Plus, Receipt, Settings, Users } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 
 const NAV = [
   { href: "/overview", label: "Tổng quan", icon: LayoutDashboard },
@@ -16,14 +16,91 @@ const NAV = [
   { href: "/settings", label: "Cài đặt", icon: Settings },
 ];
 
+function isTypingTarget(t: EventTarget | null): boolean {
+  if (!(t instanceof HTMLElement)) return false;
+  return !!t.closest("input, textarea, select, [contenteditable='true']");
+}
+
 export function AppShell({ userName, children }: { userName: string; children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const hideNav = pathname.startsWith("/transactions/new") || /^\/transactions\/[^/]+$/.test(pathname) || pathname === "/onboarding";
 
+  // Phim "N" mo form them giao dich (khong kich hoat khi dang go trong o nhap)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "n" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTypingTarget(e.target)) return;
+      e.preventDefault();
+      router.push("/transactions/new");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col">
+    <div className="min-h-dvh">
       <BackgroundTasks />
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/80 px-5 py-3 backdrop-blur pt-safe">
+
+      {/* ===== Sidebar: may tinh & tablet (>=768px) ===== */}
+      {/* 768-1023: chi icon (w-18) | >=1024: day du (w-64) */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col border-r border-border bg-card/95 backdrop-blur md:flex lg:w-64">
+        <Link href="/overview" className="flex items-center gap-3 px-4 pb-4 pt-5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-accent text-white shadow-md">
+            <Receipt size={20} />
+          </span>
+          <span className="hidden text-base font-extrabold leading-tight lg:block">
+            Quản Lý<br />Chi Tiêu
+          </span>
+        </Link>
+
+        <Link
+          href="/transactions/new"
+          className="tap mx-3 mb-4 flex items-center justify-center gap-2 rounded-xl bg-gradient-accent px-4 py-3 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
+        >
+          <Plus size={18} strokeWidth={2.5} />
+          <span className="hidden lg:inline">Thêm giao dịch</span>
+          <kbd className="ml-1 hidden rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold lg:inline">N</kbd>
+        </Link>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+          {NAV.map((item) => {
+            const active = pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                className={cn(
+                  "tap flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                  active
+                    ? "bg-accent/10 text-accent"
+                    : "text-muted hover:bg-border/50 hover:text-foreground"
+                )}
+              >
+                <Icon size={20} strokeWidth={active ? 2.5 : 2} className="shrink-0" />
+                <span className="hidden lg:inline">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-border p-3">
+          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-accent text-sm font-bold text-white">
+              {userName.slice(0, 1).toUpperCase()}
+            </span>
+            <div className="hidden min-w-0 lg:block">
+              <p className="truncate text-sm font-semibold">{userName}</p>
+              <p className="text-xs text-muted">Thành viên</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* ===== Header + bottom nav: chi dien thoai (<768px) ===== */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/80 px-5 py-3 backdrop-blur pt-safe md:hidden">
         <div>
           <p className="text-xs text-muted">Xin chào,</p>
           <h1 className="text-base font-bold leading-tight">{userName}</h1>
@@ -33,10 +110,14 @@ export function AppShell({ userName, children }: { userName: string; children: R
         </div>
       </header>
 
-      <main className="flex-1 px-4 pb-28 pt-4">{children}</main>
+      <main className="md:pl-[4.5rem] lg:pl-64">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-4 md:px-8 md:pb-10 lg:px-10">
+          {children}
+        </div>
+      </main>
 
       {!hideNav && (
-        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t border-border bg-card/90 pb-safe backdrop-blur">
+        <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t border-border bg-card/90 pb-safe backdrop-blur md:hidden">
           <div className="relative flex items-end justify-around px-2 pt-2">
             {NAV.slice(0, 2).map((item) => (
               <NavItem key={item.href} {...item} active={pathname.startsWith(item.href)} />

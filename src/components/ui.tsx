@@ -93,26 +93,27 @@ export function Sheet({
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
-          <motion.div
-            className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg rounded-t-3xl bg-card border-t border-border shadow-2xl pb-safe"
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-          >
-            <div className="flex items-center justify-between px-5 pt-4 pb-2">
-              <div className="mx-auto h-1.5 w-10 rounded-full bg-border" />
-            </div>
-            {title && (
-              <div className="flex items-center justify-between px-5 pb-2">
-                <h2 className="text-lg font-bold">{title}</h2>
-                <button onClick={onClose} className="tap rounded-full p-2 text-muted hover:bg-border/50" aria-label="Đóng">
-                  <X size={20} />
-                </button>
-              </div>
-            )}
-            <div className="max-h-[75vh] overflow-y-auto px-5 pb-6">{children}</div>
-          </motion.div>
+          {/* Mobile: sheet truot tu day | Desktop (>=768px): hop thoai giua man hinh */}
+          <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
+            <motion.div
+              className="pointer-events-auto flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border-t border-border bg-card pb-safe shadow-2xl md:mx-4 md:rounded-3xl md:border"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            >
+              <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border md:hidden" />
+              {title && (
+                <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-1 md:pt-3">
+                  <h2 className="text-lg font-bold">{title}</h2>
+                  <button onClick={onClose} className="tap rounded-full p-2 text-muted hover:bg-border/50" aria-label="Đóng">
+                    <X size={20} />
+                  </button>
+                </div>
+              )}
+              <div className="overflow-y-auto px-5 pb-6 md:pb-8">{children}</div>
+            </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>

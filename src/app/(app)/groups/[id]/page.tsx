@@ -89,9 +89,10 @@ function Dashboard({ data: d, groupId }: { data: ReturnType<typeof import("@/lib
         </Card>
       </FadeIn>
 
-      {/* Rut gon no */}
+      {/* Rut gon no + Khoan chi gan day: 2 cot tren desktop */}
+      <div className="grid gap-4 md:grid-cols-2">
       <FadeIn delay={0.05}>
-        <Card className="p-4">
+        <Card className="flex h-full flex-col p-4">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 font-bold"><HandCoins size={16} /> Cách trả ít lần nhất</h3>
             <Link href={`/groups/${groupId}/debts`} className="text-sm text-accent">Chi tiết</Link>
@@ -122,7 +123,7 @@ function Dashboard({ data: d, groupId }: { data: ReturnType<typeof import("@/lib
           <h3 className="font-bold">Khoản chi gần đây</h3>
           <Link href={`/groups/${groupId}/expenses`} className="text-sm text-accent">Xem tất cả</Link>
         </div>
-        <Card className="mt-2 divide-y divide-border">
+        <Card className="mt-2 flex-1 divide-y divide-border">
           {d.expenses.length === 0 && (
             <EmptyState title="Chưa có khoản chi nhóm" hint={`Bấm “Chi nhóm” để ghi khoản đầu tiên`} />
           )}
@@ -144,10 +145,11 @@ function Dashboard({ data: d, groupId }: { data: ReturnType<typeof import("@/lib
           })}
         </Card>
       </FadeIn>
+      </div>
 
       {/* Links nhanh */}
       <FadeIn delay={0.15}>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <Link href={`/groups/${groupId}/funds`}>
             <Card className="tap flex items-center gap-2 p-3 text-sm font-semibold">
               <Wallet size={16} className="text-accent" /> Quỹ chung

@@ -69,7 +69,8 @@ export default function GoalsPage() {
       {goals.length === 0 ? (
         <Card><EmptyState icon={<PiggyBank size={40} className="text-muted" />} title="Chưa có mục tiêu" hint="Đặt mục tiêu: Xe máy, Du lịch, Quỹ khẩn cấp…" /></Card>
       ) : (
-        goals.map((g) => {
+        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+        {goals.map((g) => {
           const pct = Math.min(100, Math.round((g.saved_amount / g.target_amount) * 100));
           const done = g.saved_amount >= g.target_amount;
           return (
@@ -109,7 +110,8 @@ export default function GoalsPage() {
               </div>
             </Card>
           );
-        })
+        })}
+        </div>
       )}
 
       <Button variant="secondary" className="w-full" onClick={() => setSheet("new")}>
