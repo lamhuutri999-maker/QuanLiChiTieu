@@ -8,8 +8,8 @@ import type { Category, Wallet, WalletType } from "@/lib/types";
 import { useFinance } from "@/lib/useFinance";
 import { monthKey, WALLET_TYPES } from "@/lib/utils";
 import {
-  CalendarClock, Download, FileSpreadsheet, FileText, HandCoins, Moon, PiggyBank, Pencil, Plus,
-  Sparkles, Sun, Trash2, Upload, Wallet as WalletIcon, LogOut,
+  CalendarClock, Dog, Download, FileSpreadsheet, FileText, HandCoins, Moon, PiggyBank, Pencil, Plus,
+  Snowflake, Sparkles, Sun, Trash2, Upload, Wallet as WalletIcon, LogOut,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,6 +27,9 @@ export default function SettingsPage() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien">("tim");
   const [glass, setGlass] = useState(false);
+  const [fxKind, setFxKind] = useState<"off" | "snow" | "leaves" | "rain" | "sakura">("off");
+  const [fxLevel, setFxLevel] = useState<"low" | "med" | "high">("med");
+  const [doggo, setDoggo] = useState(false);
   const [walletSheet, setWalletSheet] = useState<Wallet | "new" | null>(null);
   const [catSheet, setCatSheet] = useState(false);
   const [catTab, setCatTab] = useState<"expense" | "income">("expense");
@@ -41,6 +44,11 @@ export default function SettingsPage() {
     const tc = document.documentElement.dataset.themeColor;
     if (tc === "la" || tc === "bien" || tc === "tim") setThemeColor(tc);
     setGlass(document.documentElement.hasAttribute("data-glass"));
+    const fk = document.documentElement.getAttribute("data-seasonal");
+    if (fk === "snow" || fk === "leaves" || fk === "rain" || fk === "sakura") setFxKind(fk);
+    const fl = document.documentElement.getAttribute("data-fx-level");
+    if (fl === "low" || fl === "high" || fl === "med") setFxLevel(fl);
+    setDoggo(localStorage.getItem("doggo") === "1");
     const onBip = (e: Event) => {
       e.preventDefault();
       setInstallEvt(e as unknown as { prompt: () => void });
@@ -72,6 +80,27 @@ export default function SettingsPage() {
       document.documentElement.removeAttribute("data-glass");
       localStorage.removeItem("glass");
     }
+  }
+
+  function applySeasonal(kind: "off" | "snow" | "leaves" | "rain" | "sakura", level: "low" | "med" | "high") {
+    setFxKind(kind);
+    setFxLevel(level);
+    const el = document.documentElement;
+    if (kind === "off") el.removeAttribute("data-seasonal");
+    else el.setAttribute("data-seasonal", kind);
+    el.setAttribute("data-fx-level", level);
+    if (kind === "off") localStorage.removeItem("seasonal");
+    else localStorage.setItem("seasonal", kind);
+    localStorage.setItem("seasonal-level", level);
+    window.dispatchEvent(new Event("seasonal-fx"));
+  }
+
+  function toggleDoggo() {
+    const next = !doggo;
+    setDoggo(next);
+    if (next) localStorage.setItem("doggo", "1");
+    else localStorage.removeItem("doggo");
+    window.dispatchEvent(new Event("doggo:change"));
   }
 
   function txRows(): string[][] {
@@ -242,6 +271,46 @@ export default function SettingsPage() {
           </div>
           <button onClick={toggleGlass} className="tap relative h-7 w-12 rounded-full bg-border" aria-label="Bật/tắt Liquid Glass" aria-pressed={glass}>
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${glass ? "left-[22px]" : "left-0.5"}`} />
+          </button>
+        </div>
+
+        {/* Hieu ung mua — doc lap voi theme mau, sang/toi, Liquid Glass */}
+        <div className="mt-4 border-t border-border/60 pt-4">
+          <div className="flex items-center gap-2">
+            <Snowflake size={18} className="text-accent" />
+            <div className="flex-1">
+              <p className="text-sm font-bold">Hiệu ứng mùa</p>
+              <p className="text-xs text-muted">Tuyết rơi / lá mùa thu — tự tắt khi máy bật giảm chuyển động</p>
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Select value={fxKind} onChange={(e) => applySeasonal(e.target.value as "off" | "snow" | "leaves", fxLevel)} aria-label="Chọn hiệu ứng">
+              <option value="off">Tắt</option>
+              <option value="snow">❄ Tuyết rơi</option>
+              <option value="leaves">🍂 Lá mùa thu</option>
+              <option value="rain">🌧 Mưa rơi</option>
+              <option value="sakura">🌸 Hoa anh đào</option>
+            </Select>
+            <Select value={fxLevel} onChange={(e) => applySeasonal(fxKind, e.target.value as "low" | "med" | "high")}
+              disabled={fxKind === "off"} aria-label="Mức độ">
+              <option value="low">Ít</option>
+              <option value="med">Vừa</option>
+              <option value="high">Nhiều</option>
+            </Select>
+          </div>
+        </div>
+
+        {/* Cho vang — doc lap voi hieu ung mua */}
+        <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-4">
+          <div className="flex items-center gap-2">
+            <Dog size={18} className="text-accent" />
+            <div>
+              <p className="text-sm font-bold">Chó vàng</p>
+              <p className="text-xs text-muted">Bạn đồng hành đi lại trên các nút — tự tắt khi máy bật giảm chuyển động</p>
+            </div>
+          </div>
+          <button onClick={toggleDoggo} className="tap relative h-7 w-12 rounded-full bg-border" aria-label="Bật/tắt Chó vàng" aria-pressed={doggo}>
+            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${doggo ? "left-[22px]" : "left-0.5"}`} />
           </button>
         </div>
       </Card></div>

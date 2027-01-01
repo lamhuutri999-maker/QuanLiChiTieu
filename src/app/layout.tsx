@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { ThemeScript } from "@/components/ThemeScript";
+import { SeasonalFX } from "@/components/SeasonalFX";
+import { GoldenDog } from "@/components/GoldenDog";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -35,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ServiceWorkerRegister />
         <div className="glass-orbs" aria-hidden="true" />
         {children}
+        <SeasonalFX />
+        <GoldenDog />
       </body>
     </html>
   );
