@@ -25,9 +25,12 @@ npm install
 #    - Chạy lần lượt: supabase/migrations/0001_init.sql,
 #      supabase/migrations/0002_groups.sql,
 #      supabase/migrations/0003_phase3.sql,
-#      supabase/migrations/0004_profile.sql, rồi supabase/seed.sql
+#      supabase/migrations/0004_profile.sql,
+#      supabase/migrations/0005_ledger_wallet.sql, rồi supabase/seed.sql
 #    (seed.sql tạo sẵn danh mục; 0002 = schema nhóm GĐ2; 0003 = GĐ3;
-#     0004 = hồ sơ người dùng: ảnh đại diện/bìa, ghi chú, giới thiệu)
+#     0004 = hồ sơ người dùng: ảnh đại diện/bìa, ghi chú, giới thiệu;
+#     0005 = sổ vay gắn ví + lịch sử từng lần thu (bảng ledger_payments,
+#            tránh trùng debt_payments của công nợ nhóm)
 #    Tùy chọn dữ liệu mẫu nhóm 4 người: supabase/seed-demo.sql
 
 # 3. Cấu hình env
@@ -163,10 +166,22 @@ Mỗi ví có **số dư đầu kỳ**. Chuyển tiền giữa ví **không** t�
 
 #### Sổ vay / cho vay
 - **Tiện ích → Sổ vay/cho vay → +**: tên người, **Tôi cho vay** hay **Tôi đi vay**,
-  số tiền gốc, hạn trả, ghi chú.
-- **Ghi nhận trả**: nhập số tiền vừa thu/trả → tự trừ vào số còn lại,
-  đủ thì tự đánh dấu **Đã tất toán**. Thanh tiến độ = % đã trả.
-- Tổng quan đầu trang: tổng đang cho vay (phải thu) / đang vay (phải trả).
+  số tiền gốc, hạn trả, ghi chú, và **Chọn ví** (tùy chọn).
+- **Ví chỉ là nhãn theo dõi**: gắn ví KHÔNG trừ số dư ví và KHÔNG tạo giao
+  dịch chi; khi thu nợ cũng KHÔNG cộng vào số dư ví.
+- **Ghi nhận trả**: nhập số tiền vừa thu/trả + ngày thu → tự trừ vào số còn
+  lại, đủ thì tự đánh dấu **Đã tất toán**. Không cho nhập quá số còn lại.
+  Mỗi lần thu được **lưu lịch sử** (số tiền, ngày) — xem lại trong form ghi
+  nhận hoặc trong chi tiết ví.
+- **Khoản cũ chưa có ví** vẫn hiển thị bình thường; trên mỗi khoản "cho vay"
+  có ô **Chọn ví** để gán sau.
+- **Xem ví**: ở trang **Tổng quan**, bấm vào một thẻ ví → mở chi tiết gồm số
+  dư hiện tại và mục **"Đang cho vay"**: tổng còn phải thu + từng khoản
+  (tên người, gốc, đã thu, còn lại, hạn, lịch sử thu). Mỗi khoản có 2 nút:
+  - **Thu đủ**: hỏi xác nhận → đánh dấu "Đã tất toán".
+  - **Thu một phần**: nhập số tiền đã thu, app hiện ngay số nợ còn lại trước
+    khi lưu; tự chặn khi nhập quá số còn lại.
+- Tổng quan đầu trang sổ: tổng đang cho vay (phải thu) / đang vay (phải trả).
 
 #### Gợi ý danh mục (AI-lite, offline)
 - Khi nhập **ghi chú** ở form giao dịch, app tự gợi ý danh mục theo từ khóa
@@ -193,6 +208,31 @@ Mỗi ví có **số dư đầu kỳ**. Chuyển tiền giữa ví **không** t�
 - Sáng/Tối ở Cài đặt (tự nhớ lựa chọn). Số dư chạy tăng dần, sheet trượt
   từ dưới, hiệu ứng 150–300ms, tôn trọng "giảm chuyển động" của hệ điều hành.
 
+### Giao diện & hiệu ứng
+- **Màu chủ đạo** (Cài đặt → Giao diện): **Tím / Lá / Biển** (gốc) +
+  **🌸 Sakura Nhật Bản** (ảnh nền Phú Sĩ + cành hoa, hoa rơi từ cành trái),
+  **🍂 Rừng Thu** (ảnh nền rừng lá đỏ/cam/vàng, lá rơi từ tán cây),
+  **❄ Mùa Đông** (ảnh cực quang + rừng tuyết, 2 bản ảnh nhẹ cho mobile/desktop,
+  lớp cực quang trôi rất nhẹ). Mỗi theme có biến thể Sáng/Tối riêng.
+- **Hiệu ứng mùa** (Cài đặt → Giao diện): **Tắt / ❄ Tuyết rơi / 🍂 Lá mùa thu /
+  🌧 Mưa rơi / 🌸 Hoa anh đào**, mỗi loại 3 mức **Ít / Vừa / Nhiều** — độc lập
+  với theme màu, tự nhớ lựa chọn.
+  - Hiệu ứng chạy trên canvas phủ màn hình, **không cản bấm**; hạt/giọt/hoa
+    có thể **đọng nhẹ trên mép trên nút** (đúng theo bo góc), bấm hoặc rê chuột
+    thì văng/rơi tiếp; lá và hoa đọng sẽ bị **cơn gió mạnh cuốn đi**.
+  - Mưa: 3 lớp độ sâu, vỡ tóe khi chạm nút/đáy màn hình, gợn nước + giọt
+    nước đọng trượt về góc nút. Gió thổi nghiêng, thỉnh thoảng có cơn gió
+    mạnh, **vòi xoáy** cuốn lá bay vòng; vuốt chuột nhanh tạo gió cục bộ.
+  - Hoa anh đào: cánh vẽ Bezier có khía chữ V, chuyển màu hồng đậm→trắng,
+    thỉnh thoảng có bông 5 cánh nhụy vàng; rơi chậm, lật 3D, đung đưa.
+  - Tự giảm số hạt khi máy chậm, giảm một nửa trên điện thoại, dừng khi
+    chuyển tab, tắt hẳn khi máy bật "giảm chuyển động".
+- **Chó vàng** (Cài đặt → Giao diện): công tắc riêng, chạy được cùng hiệu ứng
+  mùa. Chó con vàng mập tròn đi trên mép các nút/thẻ, nhảy giữa các nút,
+  tự rơi khi nút biến mất; **bấm vào chó** → nhảy vui. Tự tắt khi máy bật
+  "giảm chuyển động".
+- **Liquid Glass**: kính mờ cho thẻ/nút, vẫn tương thích mọi theme + hiệu ứng.
+
 ### Hồ sơ người dùng
 - **Cài đặt → Hồ sơ**: tên hiển thị (≤50 ký tự), ảnh đại diện (crop 1:1 →
   512×512), ảnh bìa (crop 3:1 → 1500×500, có gợi ý vùng avatar đè), ghi chú
@@ -206,10 +246,12 @@ Mỗi ví có **số dư đầu kỳ**. Chuyển tiền giữa ví **không** t�
   người cùng nhóm xem được (signed URL). "Xóa toàn bộ dữ liệu" xóa cả ảnh.
 
 ### Cài đặt
-- Đổi tên hiển thị, giao diện **Sáng/Tối**, màu chủ đạo **Tím/Lá/Biển**,
-  hiệu ứng **Liquid Glass**, hướng dẫn **cài PWA**,
-  quản lý ví (thêm/sửa/lưu trữ), xuất **CSV/Excel/PDF**, **xóa toàn bộ dữ liệu**
-  (gồm cả định kỳ, mục tiêu, sổ vay, hồ sơ & ảnh).
+- Đổi tên hiển thị, giao diện **Sáng/Tối**, màu chủ đạo **6 theme**
+  (Tím/Lá/Biển/Sakura/Rừng Thu/Mùa Đông), hiệu ứng **mùa** (Tắt/Tuyết/Lá/
+  Mưa/Hoa anh đào × 3 mức), **Chó vàng**, **Liquid Glass**, hướng dẫn
+  **cài PWA**, quản lý ví (thêm/sửa/lưu trữ), xuất **CSV/Excel/PDF**,
+  **xóa toàn bộ dữ liệu** (gồm cả định kỳ, mục tiêu, sổ vay + lịch sử thu,
+  hồ sơ & ảnh).
 
 ### PWA — cài ra màn hình chính
 - **Android/Chrome**: menu ⋮ → "Cài đặt ứng dụng" / "Thêm vào MH chính".

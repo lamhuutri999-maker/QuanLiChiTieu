@@ -165,6 +165,7 @@ export default function SettingsPage() {
     await supabase.from("categories").delete().eq("user_id", user.id);
     await supabase.from("recurring_rules").delete().eq("user_id", user.id);
     await supabase.from("savings_goals").delete().eq("user_id", user.id);
+    await supabase.from("ledger_payments").delete().eq("user_id", user.id);
     await supabase.from("debt_ledger").delete().eq("user_id", user.id);
     // Xoa ca anh ho so trong bucket avatars + reset truong ho so
     await removeAllProfileImages(user.id);

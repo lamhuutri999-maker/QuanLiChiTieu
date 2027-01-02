@@ -9,6 +9,15 @@ export interface LedgerEntry {
   due_date: string | null;
   note: string;
   settled_at: string | null;
+  wallet_id: string | null; // vi lien quan (nhan, khong tru/cong so du)
+  created_at: string;
+}
+
+export interface LedgerPayment {
+  id: string;
+  ledger_id: string;
+  amount: number;
+  paid_on: string; // yyyy-mm-dd
   created_at: string;
 }
 

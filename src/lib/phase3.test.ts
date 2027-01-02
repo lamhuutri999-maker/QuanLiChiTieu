@@ -48,7 +48,7 @@ describe("ledger.applyRepayment", () => {
 describe("ledger.summarizeLedger", () => {
   const base: LedgerEntry = {
     id: "1", person_name: "A", direction: "lend", principal: 100_000, remaining: 100_000,
-    due_date: null, note: "", settled_at: null, created_at: "",
+    due_date: null, note: "", settled_at: null, wallet_id: null, created_at: "",
   };
   it("tong hop lend/borrow dang mo", () => {
     const s = summarizeLedger([

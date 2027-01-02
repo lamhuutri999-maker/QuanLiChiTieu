@@ -6,12 +6,13 @@ import { FadeIn } from "@/components/AppShell";
 import { formatSignedVND, formatVND } from "@/lib/money";
 import { monthKey } from "@/lib/utils";
 import type { Transaction } from "@/lib/types";
-import { walletBalance } from "@/lib/types";
+import { walletBalance, type Wallet } from "@/lib/types";
 import { useFinance } from "@/lib/useFinance";
+import { WalletDetail } from "@/components/WalletDetail";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { AlertTriangle, TrendingDown, TrendingUp, Wallet as WalletIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 function AnimatedAmount({ value }: { value: number }) {
   const mv = useMotionValue(0);
@@ -25,6 +26,7 @@ function AnimatedAmount({ value }: { value: number }) {
 
 export default function OverviewPage() {
   const { wallets, transactions, categories, budgets, loading } = useFinance();
+  const [walletDetail, setWalletDetail] = useState<Wallet | null>(null);
 
   const stats = useMemo(() => {
     const mk = monthKey();
@@ -196,13 +198,15 @@ export default function OverviewPage() {
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
           {wallets.map((w, i) => (
             <motion.div key={w.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.05 }}>
-              <Card className="p-3">
-                <div className="flex items-center gap-2 text-muted">
-                  <WalletIcon size={16} />
-                  <span className="truncate text-xs font-medium">{w.name}</span>
-                </div>
-                <p className="mt-1 truncate text-base font-bold">{formatVND(walletBalance(w, transactions, w.id))}</p>
-              </Card>
+              <button type="button" onClick={() => setWalletDetail(w)} className="tap w-full text-left" aria-label={`Xem ví ${w.name}`}>
+                <Card className="p-3 transition-shadow hover:shadow-md">
+                  <div className="flex items-center gap-2 text-muted">
+                    <WalletIcon size={16} />
+                    <span className="truncate text-xs font-medium">{w.name}</span>
+                  </div>
+                  <p className="mt-1 truncate text-base font-bold">{formatVND(walletBalance(w, transactions, w.id))}</p>
+                </Card>
+              </button>
             </motion.div>
           ))}
           {wallets.length === 0 && (
@@ -246,6 +250,13 @@ export default function OverviewPage() {
         </Card>
       </FadeIn>
       </div>
+
+      <WalletDetail
+        wallet={walletDetail}
+        transactions={transactions}
+        open={!!walletDetail}
+        onClose={() => setWalletDetail(null)}
+      />
     </div>
   );
 }
