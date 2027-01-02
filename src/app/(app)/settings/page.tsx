@@ -25,7 +25,7 @@ export default function SettingsPage() {
   const router = useRouter();
 
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien">("tim");
+  const [themeColor, setThemeColor] = useState<"tim" | "la" | "bien" | "sakura" | "rungthu" | "winter">("tim");
   const [glass, setGlass] = useState(false);
   const [fxKind, setFxKind] = useState<"off" | "snow" | "leaves" | "rain" | "sakura">("off");
   const [fxLevel, setFxLevel] = useState<"low" | "med" | "high">("med");
@@ -42,7 +42,7 @@ export default function SettingsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- dong bo theme tu DOM sau hydration
     setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
     const tc = document.documentElement.dataset.themeColor;
-    if (tc === "la" || tc === "bien" || tc === "tim") setThemeColor(tc);
+    if (tc === "la" || tc === "bien" || tc === "tim" || tc === "sakura" || tc === "rungthu" || tc === "winter") setThemeColor(tc);
     setGlass(document.documentElement.hasAttribute("data-glass"));
     const fk = document.documentElement.getAttribute("data-seasonal");
     if (fk === "snow" || fk === "leaves" || fk === "rain" || fk === "sakura") setFxKind(fk);
@@ -64,7 +64,7 @@ export default function SettingsPage() {
     localStorage.setItem("theme", next);
   }
 
-  function pickThemeColor(c: "tim" | "la" | "bien") {
+  function pickThemeColor(c: "tim" | "la" | "bien" | "sakura" | "rungthu" | "winter") {
     setThemeColor(c);
     document.documentElement.setAttribute("data-theme-color", c);
     localStorage.setItem("theme-color", c);
@@ -235,11 +235,14 @@ export default function SettingsPage() {
         {/* Chon mau chu dao */}
         <div className="mt-4">
           <p className="mb-2 text-sm font-medium text-muted">Màu chủ đạo</p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {([
               { value: "tim", label: "Tím", sw: "swatch-tim" },
               { value: "la", label: "Lá", sw: "swatch-la" },
               { value: "bien", label: "Biển", sw: "swatch-bien" },
+              { value: "sakura", label: "Sakura", sw: "swatch-sakura" },
+              { value: "rungthu", label: "Rừng Thu", sw: "swatch-rungthu" },
+              { value: "winter", label: "Mùa Đông", sw: "swatch-winter" },
             ] as const).map((t) => (
               <button key={t.value} type="button" onClick={() => pickThemeColor(t.value)}
                 className={`tap swatch ${t.sw} rounded-xl p-1.5 text-left transition-all ${themeColor === t.value ? "ring-2 ring-accent ring-offset-2 ring-offset-card" : "opacity-80 hover:opacity-100"}`}

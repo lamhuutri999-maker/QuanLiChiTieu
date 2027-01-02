@@ -4,6 +4,9 @@ import "./globals.css";
 import { ThemeScript } from "@/components/ThemeScript";
 import { SeasonalFX } from "@/components/SeasonalFX";
 import { GoldenDog } from "@/components/GoldenDog";
+import { SakuraScene } from "@/components/SakuraScene";
+import { ForestScene } from "@/components/ForestScene";
+import { WinterScene } from "@/components/WinterScene";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -36,6 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
         <ServiceWorkerRegister />
         <div className="glass-orbs" aria-hidden="true" />
+        <SakuraScene />
+        <ForestScene />
+        <WinterScene />
         {children}
         <SeasonalFX />
         <GoldenDog />

@@ -111,6 +111,118 @@
   --grad-3: #1e40af;
 }
 
+/* ---- Sakura Nhật Bản — sáng ---- */
+[data-theme-color="sakura"] {
+  --background: #fbeef3;
+  --foreground: #3d1f33;
+  --card: color-mix(in srgb, #fff8fa 76%, transparent);
+  --border: #f0d3df;
+  --muted: #7a5568;
+  --subtle: #f6e3ec;
+  --accent: #be185d;
+  --accent-solid: #be185d;
+  --accent2: #c2261f;
+  --fab-bg: #c2261f;
+  --grad-1: #9d174d;
+  --grad-2: #be185d;
+  --grad-3: #f472b6;
+}
+
+/* ---- Sakura Nhật Bản — tối ---- */
+[data-theme-color="sakura"].dark {
+  --background: #1c1836;
+  --foreground: #f6eef6;
+  --card: color-mix(in srgb, #2b2145 74%, transparent);
+  --border: #4a3a66;
+  --muted: #c9b3cf;
+  --subtle: #2a2044;
+  --accent: #f9a8d4;
+  --accent-solid: #be185d;
+  --accent2: #f87171;
+  --fab-bg: #c2261f;
+  --grad-1: #831843;
+  --grad-2: #be185d;
+  --grad-3: #f472b6;
+}
+
+/* ---- Rừng Thu — sáng (nen anh, the kinh mo nau am) ---- */
+[data-theme-color="rungthu"] {
+  --background: #faf3e8;
+  --foreground: #3f2113;
+  --card: color-mix(in srgb, #f8ecd9 72%, transparent);
+  --border: #e2cba6;
+  --muted: #7a5b40;
+  --subtle: #f0e2c8;
+  --accent: #9a3412;
+  --accent-solid: #9a3412;
+  --accent2: #b91c1c;
+  --fab-bg: #b91c1c;
+  --grad-1: #78350f;
+  --grad-2: #9a3412;
+  --grad-3: #c2410c;
+}
+
+/* ---- Rừng Thu — tối (cung anh, phu toi dam hon) ---- */
+[data-theme-color="rungthu"].dark {
+  --background: #1c130c;
+  --foreground: #f5ece0;
+  --card: color-mix(in srgb, #33220f 78%, transparent);
+  --border: #54402a;
+  --muted: #c9b49a;
+  --subtle: #2b1e12;
+  --accent: #fdba74;
+  --accent-solid: #9a3412;
+  --accent2: #f87171;
+  --fab-bg: #b91c1c;
+  --grad-1: #431407;
+  --grad-2: #9a3412;
+  --grad-3: #c2410c;
+}
+
+/* ---- Mua Dong — sang (cung anh, the trang xanh duc, chu xanh dam) ---- */
+[data-theme-color="winter"] {
+  --background: #dff2f4;
+  --foreground: #134e4a;
+  --card: color-mix(in srgb, #f2fafe 90%, transparent);
+  --border: #bae6fd;
+  --muted: #44655f;
+  --subtle: #d9eef0;
+  --accent: #0f766e;
+  --accent-solid: #0f766e;
+  --accent2: #0284c7;
+  --fab-bg: #0f766e;
+  --grad-1: #115e59;
+  --grad-2: #0f766e;
+  --grad-3: #0891b2;
+}
+
+/* ---- Mua Dong — toi (kinh mo xanh dem, chu trang xanh) ---- */
+[data-theme-color="winter"].dark {
+  --background: #071522;
+  --foreground: #e3f8ff;
+  --card: color-mix(in srgb, #0b2233 76%, transparent);
+  --border: #7dd3fc;
+  --muted: #9be8f2;
+  --subtle: #0a1e2e;
+  --accent: #5eead4;
+  --accent-solid: #0f766e;
+  --accent2: #7dd3fc;
+  --fab-bg: #0f766e;
+  --grad-1: #042f2e;
+  --grad-2: #0f766e;
+  --grad-3: #0e7490;
+}
+
+/* Fallback cho trinh duyet khong ho tro color-mix */
+@supports not (color-mix(in srgb, #fff 50%, #000)) {
+  [data-theme-color="sakura"] { --card: #fff8fa; }
+  [data-theme-color="sakura"].dark { --card: #2b2145; }
+  [data-theme-color="rungthu"] { --card: #f8ecd9; }
+  [data-theme-color="rungthu"].dark { --card: #33220f; }
+  [data-theme-color="winter"] { --card: #f2fafe; }
+  [data-theme-color="winter"].dark { --card: #0b2233; }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -161,6 +273,21 @@ body {
   --sw-bg: #eff6ff; --sw-card: #ffffff; --sw-border: #c9dcf9;
   --sw-accent: #1e3a8a; --sw-accent2: #dc2626;
   --sw-grad: linear-gradient(135deg, #1e3a8a, #1d4ed8 55%, #1e40af);
+}
+.swatch-sakura {
+  --sw-bg: #fbeef3; --sw-card: #fff8fa; --sw-border: #f0d3df;
+  --sw-accent: #be185d; --sw-accent2: #c2261f;
+  --sw-grad: linear-gradient(135deg, #9d174d, #be185d 55%, #f472b6);
+}
+.swatch-rungthu {
+  --sw-bg: #faf3e8; --sw-card: #fffaf2; --sw-border: #ecd9bd;
+  --sw-accent: #9a3412; --sw-accent2: #b91c1c;
+  --sw-grad: linear-gradient(135deg, #78350f, #9a3412 55%, #c2410c);
+}
+.swatch-winter {
+  --sw-bg: #0b2233; --sw-card: #123043; --sw-border: #7dd3fc;
+  --sw-accent: #5eead4; --sw-accent2: #7dd3fc;
+  --sw-grad: linear-gradient(135deg, #042f2e, #0f766e 55%, #0e7490);
 }
 .swatch .sw-page { background: var(--sw-bg); }
 .swatch .sw-card-box { background: var(--sw-card); border: 1px solid var(--sw-border); }
